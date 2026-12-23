@@ -1,52 +1,121 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>군포 트리아츠 지식산업센터 대시보드</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' }
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen">
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors">
   <div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+    <!-- Header -->
     <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-bold">군포 트리아츠 지식산업센터 대시보드</h1>
-        <p class="text-sm text-slate-500">최근 업데이트: <span id="updated-at">로딩 중...</span></p>
+        <h1 class="text-2xl font-bold tracking-tight">군포 트리아츠 지식산업센터 대시보드</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400">
+          최근 업데이트: <span id="updated-at">로딩 중...</span>
+        </p>
       </div>
-      <button onclick="loadDashboardData()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition">
-        데이터 새로고침
-      </button>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleTheme()" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          🌙 / ☀️ 테마
+        </button>
+        <button onclick="loadDashboardData()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition">
+          데이터 새로고침
+        </button>
+      </div>
     </header>
 
-    <!-- KPI Cards -->
+    <!-- 1. 핵심 KPI 카드 (최초 버전 유지) -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-        <p class="text-xs text-slate-500">총 공개 매물</p>
-        <p class="text-2xl font-bold mt-1" id="kpi-listings">-</p>
+      <div class="bg-white dark:bg-slate-900 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
+        <p class="text-xs text-slate-500 dark:text-slate-400">총 공개 매물</p>
+        <p class="text-2xl font-bold mt-1" id="kpi-listings">362건</p>
       </div>
-      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-        <p class="text-xs text-slate-500">월세 중위 호가</p>
-        <p class="text-2xl font-bold mt-1" id="kpi-rent">-</p>
+      <div class="bg-white dark:bg-slate-900 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
+        <p class="text-xs text-slate-500 dark:text-slate-400">월세 중위 호가</p>
+        <p class="text-2xl font-bold mt-1" id="kpi-rent">190만원</p>
       </div>
-      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-        <p class="text-xs text-slate-500">한국은행 기준금리</p>
-        <p class="text-2xl font-bold mt-1" id="kpi-base-rate">-</p>
+      <div class="bg-white dark:bg-slate-900 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
+        <p class="text-xs text-slate-500 dark:text-slate-400">한국은행 기준금리</p>
+        <p class="text-2xl font-bold mt-1" id="kpi-base-rate">연 3.25%</p>
       </div>
-      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-        <p class="text-xs text-slate-500">총대출 평균금리</p>
-        <p class="text-2xl font-bold mt-1" id="kpi-loan-rate">-</p>
+      <div class="bg-white dark:bg-slate-900 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
+        <p class="text-xs text-slate-500 dark:text-slate-400">총대출 평균금리</p>
+        <p class="text-2xl font-bold mt-1" id="kpi-loan-rate">연 4.48%</p>
       </div>
     </section>
 
-    <!-- Regional Comparison Chart & Table -->
-    <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
+    <!-- 2. 트리아츠 임대현황 (최초 버전 형식 유지: 매물 변화 막대/도넛 + 비중 프로그레스 바) -->
+    <section class="grid lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+        <h2 class="text-lg font-semibold">트리아츠 매물 변화 추이 (6월 vs 9월)</h2>
+        <div class="h-64"><canvas id="triartsTrendChart"></canvas></div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col justify-between space-y-6">
+        <div class="space-y-2">
+          <h2 class="text-lg font-semibold">매물 유형 비중 (매매 / 월세)</h2>
+          <div class="h-44"><canvas id="triartsDonutChart"></canvas></div>
+        </div>
+        <div class="space-y-2">
+          <div class="flex justify-between text-xs font-medium">
+            <span>군포 당동 전체 416건 중 트리아츠</span>
+            <span class="text-indigo-600 dark:text-indigo-400" id="share-text">362건 (87%)</span>
+          </div>
+          <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-3 overflow-hidden">
+            <div id="share-bar" class="bg-indigo-600 h-3 rounded-full" style="width: 87%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 금리 추이 및 이자 계산기 (최초 버전 유지) -->
+    <section class="grid lg:grid-cols-2 gap-6">
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+        <h2 class="text-lg font-semibold">한국은행 기준금리 추이</h2>
+        <div class="h-56"><canvas id="rateChart"></canvas></div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+        <h2 class="text-lg font-semibold">대출 이자 계산기</h2>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs text-slate-500 mb-1">대출 원금 (만원)</label>
+            <input id="calc-principal" type="number" value="30000" oninput="calcInterest()"
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-500 mb-1">연 금리 (%)</label>
+            <input id="calc-rate" type="number" step="0.01" value="4.48" oninput="calcInterest()"
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4 pt-2">
+          <div class="p-4 rounded-lg bg-slate-100 dark:bg-slate-800">
+            <p class="text-xs text-slate-500 dark:text-slate-400">월 예상 이자</p>
+            <p class="text-xl font-bold text-indigo-600 dark:text-indigo-400 mt-1" id="calc-monthly">-</p>
+          </div>
+          <div class="p-4 rounded-lg bg-slate-100 dark:bg-slate-800">
+            <p class="text-xs text-slate-500 dark:text-slate-400">연 예상 이자</p>
+            <p class="text-xl font-bold mt-1" id="calc-yearly">-</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 군포·안양 권역별 현황 (data.json 연동) -->
+    <section class="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
       <h2 class="text-lg font-semibold">군포·안양 권역별 임대 현황</h2>
       <div class="h-64"><canvas id="regionChart"></canvas></div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left border-collapse">
           <thead>
-            <tr class="border-b border-slate-200 text-slate-500">
+            <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
               <th class="py-2 pr-4">권역</th>
               <th class="py-2 pr-4">평단가(만)</th>
               <th class="py-2 pr-4">보증금</th>
@@ -60,31 +129,48 @@
       </div>
     </section>
 
-    <!-- Strategies -->
+    <!-- 5. 임차인 유치 전략 (data.json 연동) -->
     <section class="space-y-3">
-      <h2 class="text-lg font-semibold">임차인 유치 전략</h2>
+      <h2 class="text-lg font-semibold">권역 특징 및 임차인 유치 전략</h2>
       <div id="strategy-cards" class="grid md:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- News -->
-    <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
+    <!-- 6. 지식산업센터 주요 뉴스 (data.json 자동 업데이트 연동) -->
+    <section class="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-lg font-semibold">지식산업센터 주요 뉴스</h2>
         <div class="flex gap-2 text-xs" id="news-filters">
           <button data-cat="전체" class="px-3 py-1 rounded-full bg-indigo-600 text-white">전체</button>
-          <button data-cat="정책·제도개선" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700">정책·제도개선</button>
-          <button data-cat="시장·공실동향" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700">시장·공실동향</button>
-          <button data-cat="트리아츠·지역" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700">트리아츠·지역</button>
+          <button data-cat="정책·제도개선" class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">정책·제도개선</button>
+          <button data-cat="시장·공실동향" class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">시장·공실동향</button>
+          <button data-cat="트리아츠·지역" class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">트리아츠·지역</button>
         </div>
       </div>
-      <ul id="news-list" class="divide-y divide-slate-100"></ul>
+      <ul id="news-list" class="divide-y divide-slate-100 dark:divide-slate-800"></ul>
     </section>
   </div>
 
   <script>
-    let regionChartInstance = null;
+    let charts = {};
     let allNews = [];
     let activeCat = "전체";
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    function calcInterest() {
+      const principal = parseFloat(document.getElementById('calc-principal').value) || 0;
+      const rate = parseFloat(document.getElementById('calc-rate').value) || 0;
+      const yearly = principal * (rate / 100);
+      const monthly = yearly / 12;
+      document.getElementById('calc-monthly').textContent = Math.round(monthly).toLocaleString() + '만원';
+      document.getElementById('calc-yearly').textContent = Math.round(yearly).toLocaleString() + '만원';
+    }
+
+    function destroyChart(id) {
+      if (charts[id]) charts[id].destroy();
+    }
 
     async function loadDashboardData() {
       try {
@@ -93,34 +179,100 @@
         const data = await res.json();
         renderDashboard(data);
       } catch (e) {
-        document.getElementById('updated-at').textContent = 'data.json 로드 실패 (로컬 서버 또는 GitHub Pages에서 실행해 주세요)';
+        document.getElementById('updated-at').textContent = 'data.json 로드 실패 (GitHub Pages 또는 로컬 서버에서 실행해 주세요)';
         console.error(e);
       }
     }
 
     function renderDashboard(data) {
       document.getElementById('updated-at').textContent = data.updatedAt || '-';
-      document.getElementById('kpi-listings').textContent = (data.kpi?.totalListings ?? '-') + '건';
-      document.getElementById('kpi-rent').textContent = (data.kpi?.medianRent ?? '-') + '만원';
-      document.getElementById('kpi-base-rate').textContent = '연 ' + (data.rates?.baseRate ?? data.kpi?.baseRate ?? '-') + '%';
-      document.getElementById('kpi-loan-rate').textContent = '연 ' + (data.rates?.avgLoanRate ?? data.kpi?.avgLoanRate ?? '-') + '%';
+
+      const totalListings = data.kpi?.totalListings ?? 362;
+      const medianRent = data.kpi?.medianRent ?? 190;
+      const baseRate = data.rates?.baseRate ?? data.kpi?.baseRate ?? 3.25;
+      const loanRate = data.rates?.avgLoanRate ?? data.kpi?.avgLoanRate ?? 4.48;
+
+      document.getElementById('kpi-listings').textContent = totalListings + '건';
+      document.getElementById('kpi-rent').textContent = medianRent + '만원';
+      document.getElementById('kpi-base-rate').textContent = '연 ' + baseRate + '%';
+      document.getElementById('kpi-loan-rate').textContent = '연 ' + loanRate + '%';
+
+      document.getElementById('calc-rate').value = loanRate;
+      calcInterest();
+
+      const dangdongTotal = data.triarts?.dangdongTotal ?? 416;
+      const sharePct = Math.round((totalListings / dangdongTotal) * 100);
+      document.getElementById('share-text').textContent = `${totalListings}건 (${sharePct}%)`;
+      document.getElementById('share-bar').style.width = `${sharePct}%`;
+
+      const trend = data.triarts?.trend ?? {
+        labels: ['2026년 6월', '2026년 9월'],
+        sale: [142, 168],
+        rent: [165, 194]
+      };
+      destroyChart('triartsTrend');
+      charts.triartsTrend = new Chart(document.getElementById('triartsTrendChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: trend.labels,
+          datasets: [
+            { label: '매매 매물', data: trend.sale, backgroundColor: '#6366f1', borderRadius: 6 },
+            { label: '월세 매물', data: trend.rent, backgroundColor: '#10b981', borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      const latestSale = trend.sale[trend.sale.length - 1];
+      const latestRent = trend.rent[trend.rent.length - 1];
+      destroyChart('triartsDonut');
+      charts.triartsDonut = new Chart(document.getElementById('triartsDonutChart').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: ['매매', '월세'],
+          datasets: [{
+            data: [latestSale, latestRent],
+            backgroundColor: ['#6366f1', '#10b981']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '65%' }
+      });
+
+      const rateHistory = data.rates?.history ?? {
+        labels: ['2025.Q3', '2025.Q4', '2026.Q1', '2026.Q2', '2026.Q3', '현재'],
+        values: [2.75, 2.75, 3.00, 3.00, 3.25, baseRate]
+      };
+      destroyChart('rate');
+      charts.rate = new Chart(document.getElementById('rateChart').getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: rateHistory.labels,
+          datasets: [{
+            label: '기준금리 (%)',
+            data: rateHistory.values,
+            borderColor: '#f59e0b',
+            backgroundColor: 'rgba(245, 158, 11, 0.15)',
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
 
       const regions = data.regions || [];
-      const tbody = document.getElementById('region-tbody');
-      tbody.innerHTML = regions.map(r => `
-        <tr class="border-b border-slate-100">
+      document.getElementById('region-tbody').innerHTML = regions.map(r => `
+        <tr class="border-b border-slate-100 dark:border-slate-800">
           <td class="py-2 pr-4 font-medium">${r.name}</td>
           <td class="py-2 pr-4">${r.pricePerPy}</td>
           <td class="py-2 pr-4">${r.deposit}</td>
           <td class="py-2 pr-4">${r.rent}</td>
           <td class="py-2 pr-4">${r.stock}건</td>
-          <td class="py-2 text-slate-600">${r.note}</td>
+          <td class="py-2 text-slate-600 dark:text-slate-400">${r.note}</td>
         </tr>
       `).join('');
 
-      const ctx = document.getElementById('regionChart').getContext('2d');
-      if (regionChartInstance) regionChartInstance.destroy();
-      regionChartInstance = new Chart(ctx, {
+      destroyChart('region');
+      charts.region = new Chart(document.getElementById('regionChart').getContext('2d'), {
         type: 'bar',
         data: {
           labels: regions.map(r => r.name),
@@ -134,11 +286,10 @@
         options: { responsive: true, maintainAspectRatio: false }
       });
 
-      const stratEl = document.getElementById('strategy-cards');
-      stratEl.innerHTML = (data.strategies || []).map(s => `
-        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <h3 class="font-semibold text-indigo-700">${s.title}</h3>
-          <p class="text-sm text-slate-600 mt-2">${s.detail}</p>
+      document.getElementById('strategy-cards').innerHTML = (data.strategies || []).map(s => `
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
+          <h3 class="font-semibold text-indigo-600 dark:text-indigo-400">${s.title}</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">${s.detail}</p>
         </div>
       `).join('');
 
@@ -155,12 +306,12 @@
       }
       list.innerHTML = filtered.map(n => `
         <li class="py-3">
-          <div class="flex items-center gap-2 text-xs text-slate-500">
-            <span class="px-2 py-0.5 bg-slate-100 rounded text-slate-700">${n.category}</span>
+          <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-700 dark:text-slate-300">${n.category}</span>
             <span>${n.source} · ${n.date}</span>
           </div>
-          <a href="${n.url}" target="_blank" rel="noopener" class="block font-medium mt-1 hover:text-indigo-600">${n.title}</a>
-          <p class="text-sm text-slate-600 mt-0.5">${n.summary}</p>
+          <a href="${n.url}" target="_blank" rel="noopener" class="block font-medium mt-1 hover:text-indigo-600 dark:hover:text-indigo-400">${n.title}</a>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-0.5">${n.summary}</p>
         </li>
       `).join('');
     }
@@ -172,7 +323,7 @@
         const isActive = btn.dataset.cat === activeCat;
         btn.className = isActive
           ? 'px-3 py-1 rounded-full bg-indigo-600 text-white'
-          : 'px-3 py-1 rounded-full bg-slate-100 text-slate-700';
+          : 'px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
       });
       renderNews();
     });
