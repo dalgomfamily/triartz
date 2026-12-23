@@ -158,8 +158,19 @@
         <h2 class="section-title">매물 유형 비중 (매매 / 월세)</h2>
         <span class="meta-badge" id="ratioBadge">-</span>
       </div>
-      <canvas id="ratioChart" height="170"></canvas>
-      <div class="muted" id="dangdongShare" style="margin-top:10px;"></div>
+      <div style="height: 95px; position: relative;">
+        <canvas id="ratioChart"></canvas>
+      </div>
+      <div class="muted" id="dangdongShare" style="margin-top:8px;"></div>
+      <div style="border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px;">
+        <div class="card-head" style="margin-bottom:6px;">
+          <h3 class="section-title" style="font-size:14px;">권역별 임대현황 그래프 (매물 수)</h3>
+          <span class="meta-badge" id="regionChartBadge">권역 비교</span>
+        </div>
+        <div style="height: 140px; position: relative;">
+          <canvas id="regionStockChart"></canvas>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -230,6 +241,7 @@
     </div>
     <div class="tabs" id="newsTabs">
       <button type="button" class="tab active" data-cat="전체">전체</button>
+      <button type="button" class="tab" data-cat="트리아츠">트리아츠</button>
       <button type="button" class="tab" data-cat="정책·제도개선">정책·제도개선</button>
       <button type="button" class="tab" data-cat="시장·공실동향">시장·공실동향</button>
       <button type="button" class="tab" data-cat="트리아츠·지역">트리아츠·지역</button>
@@ -270,7 +282,7 @@
     showScriptError(`Promise 거부: ${reason}`);
   });
 
-  let trendChart, ratioChart, rateChart;
+  let trendChart, ratioChart, regionStockChart, rateChart;
   let allNews = [];
   let currentCat = "전체";
   let currentData = null;
@@ -293,7 +305,9 @@
     const list = document.getElementById("newsList");
     const filtered = currentCat === "전체"
       ? allNews
-      : allNews.filter((n) => n.category === currentCat);
+      : currentCat === "트리아츠"
+        ? allNews.filter((n) => `${n.category || ""} ${n.title || ""} ${n.summary || ""}`.includes("트리아츠"))
+        : allNews.filter((n) => n.category === currentCat);
 
     if (!filtered.length) {
       list.innerHTML = `<div class="muted">해당 카테고리의 뉴스가 없습니다.</div>`;
@@ -361,7 +375,42 @@
         labels: ["매매", "월세"],
         datasets: [{ data: [latestSale, latestRent], backgroundColor: ["#5b8cff", "#22c55e"] }]
       },
-      options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "right" } }
+      }
+    });
+
+    const regions = Array.isArray(data.regions) ? data.regions : [];
+    const rLabels = regions.map((r) => r.name || "");
+    const rStocks = regions.map((r) => Number(r.stock ?? 0));
+    const rColors = regions.map((r) =>
+      String(r.name || "").includes("트리아츠") ? "#f59e0b" : "#5b8cff"
+    );
+    setText("regionChartBadge", `총 ${rStocks.reduce((a, b) => a + b, 0).toLocaleString()}건`);
+
+    if (regionStockChart) regionStockChart.destroy();
+    regionStockChart = new Chart(document.getElementById("regionStockChart"), {
+      type: "bar",
+      data: {
+        labels: rLabels,
+        datasets: [{
+          label: "매물 수(건)",
+          data: rStocks,
+          backgroundColor: rColors,
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { maxRotation: 0, autoSkip: false, font: { size: 10 } } },
+          y: { beginAtZero: true }
+        }
+      }
     });
 
     const hist = data.rates?.history || {};
