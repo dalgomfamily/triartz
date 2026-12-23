@@ -158,16 +158,16 @@
         <h2 class="section-title">매물 유형 비중 (매매 / 월세)</h2>
         <span class="meta-badge" id="ratioBadge">-</span>
       </div>
-      <div style="height: 95px; position: relative;">
+      <div style="height: 190px; position: relative;">
         <canvas id="ratioChart"></canvas>
       </div>
       <div class="muted" id="dangdongShare" style="margin-top:8px;"></div>
       <div style="border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px;">
         <div class="card-head" style="margin-bottom:6px;">
-          <h3 class="section-title" style="font-size:14px;">권역별 임대현황 그래프 (매물 수)</h3>
+          <h3 class="section-title" style="font-size:14px;">권역별 임대현황 그래프 (매매 / 임대 구분)</h3>
           <span class="meta-badge" id="regionChartBadge">권역 비교</span>
         </div>
-        <div style="height: 140px; position: relative;">
+        <div style="height: 170px; position: relative;">
           <canvas id="regionStockChart"></canvas>
         </div>
       </div>
@@ -378,37 +378,60 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { position: "right" } }
+        plugins: { legend: { position: "bottom" } }
       }
     });
 
     const regions = Array.isArray(data.regions) ? data.regions : [];
     const rLabels = regions.map((r) => r.name || "");
-    const rStocks = regions.map((r) => Number(r.stock ?? 0));
-    const rColors = regions.map((r) =>
-      String(r.name || "").includes("트리아츠") ? "#f59e0b" : "#5b8cff"
-    );
-    setText("regionChartBadge", `총 ${rStocks.reduce((a, b) => a + b, 0).toLocaleString()}건`);
+    const defaultSaleRatio = totalType > 0 ? latestSale / totalType : 0.46;
+    const rSale = regions.map((r) => {
+      if (r.sale != null && !Number.isNaN(Number(r.sale))) return Number(r.sale);
+      const stock = Number(r.stock ?? 0);
+      const ratio = r.saleRatio != null ? Number(r.saleRatio) : defaultSaleRatio;
+      return Math.round(stock * ratio);
+    });
+    const rRent = regions.map((r, idx) => {
+      if (r.rentCount != null && !Number.isNaN(Number(r.rentCount))) return Number(r.rentCount);
+      const stock = Number(r.stock ?? 0);
+      return Math.max(0, stock - rSale[idx]);
+    });
+    const totalRegionStock = regions.reduce((acc, r, i) => {
+      const s = Number(r.stock ?? 0);
+      return acc + (s > 0 ? s : rSale[i] + rRent[i]);
+    }, 0);
+    setText("regionChartBadge", `총 ${totalRegionStock.toLocaleString()}건`);
 
     if (regionStockChart) regionStockChart.destroy();
     regionStockChart = new Chart(document.getElementById("regionStockChart"), {
       type: "bar",
       data: {
         labels: rLabels,
-        datasets: [{
-          label: "매물 수(건)",
-          data: rStocks,
-          backgroundColor: rColors,
-          borderRadius: 6
-        }]
+        datasets: [
+          {
+            label: "매매",
+            data: rSale,
+            backgroundColor: "#5b8cff",
+            borderRadius: 4
+          },
+          {
+            label: "임대(월세)",
+            data: rRent,
+            backgroundColor: "#22c55e",
+            borderRadius: 4
+          }
+        ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
+        plugins: {
+          legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } },
+          tooltip: { mode: "index", intersect: false }
+        },
         scales: {
-          x: { ticks: { maxRotation: 0, autoSkip: false, font: { size: 10 } } },
-          y: { beginAtZero: true }
+          x: { stacked: true, ticks: { maxRotation: 0, autoSkip: false, font: { size: 10 } } },
+          y: { stacked: true, beginAtZero: true }
         }
       }
     });
