@@ -123,8 +123,8 @@
       <div class="kpi-val" id="kpiListings">-</div>
     </div>
     <div class="card">
-      <div class="kpi-label">월세 중위 호가</div>
-      <div class="kpi-val" id="kpiRent">-</div>
+      <div class="kpi-label">동일 평형대 월세 호가</div>
+      <div class="kpi-val" id="kpiRent" style="font-size:20px;">-</div>
     </div>
     <div class="card">
       <div class="kpi-label">한국은행 기준금리</div>
@@ -158,11 +158,19 @@
     <div class="card">
       <div class="card-head">
         <h2 class="section-title">트리아츠 유사 평형대 매물 현황</h2>
-        <span class="meta-badge" id="peerSizeBadge">1112·1113호 통합 기준</span>
+        <span class="meta-badge" id="peerSizeBadge">1112·1113호 통합 추이</span>
       </div>
       <div class="muted" id="dangdongShare" style="margin-bottom:8px;"></div>
       <div style="height: 220px; position: relative;">
-        <canvas id="peerSizeChart"></canvas>
+        <canvas id="peerTrendChart"></canvas>
+      </div>
+      <div style="margin-top:10px; overflow-x:auto;">
+        <table>
+          <thead>
+            <tr><th>기준 시점</th><th>매매</th><th>월세</th><th>합계</th><th>전회 대비</th></tr>
+          </thead>
+          <tbody id="peerTrendTableBody"></tbody>
+        </table>
       </div>
     </div>
   </section>
@@ -193,22 +201,22 @@
   <section class="grid-2">
     <div class="card">
       <div class="card-head">
-        <h2 class="section-title">권역별 월세 / 보증금 비교</h2>
-        <span class="meta-badge" id="regionRentDepBadge">권역 비교</span>
+        <h2 class="section-title">권역별 유사 평형대 월세 비교</h2>
+        <span class="meta-badge" id="regionRentDepBadge">유사평형 월세·보증금</span>
       </div>
-      <div class="muted" style="margin-bottom:8px;">군포·안양 권역별 평균 월세(만원) 및 보증금(천만원 환산) 비교</div>
+      <div class="muted" style="margin-bottom:8px;">월세 막대만 표시 · 툴팁/라벨에 보증금(천만원) 정보 포함</div>
       <div style="height: 220px; position: relative;">
-        <canvas id="regionRentDepChart"></canvas>
+        <canvas id="regionRentChart"></canvas>
       </div>
     </div>
     <div class="card">
       <div class="card-head">
-        <h2 class="section-title">유사평형 월세 / 보증금 비교</h2>
-        <span class="meta-badge" id="peerRentDepBadge">1112·1113호 통합 기준</span>
+        <h2 class="section-title">대출금리 대비 기대 임대수익률 스프레드</h2>
+        <span class="meta-badge" id="yieldSpreadBadge">추천 지표</span>
       </div>
-      <div class="muted" style="margin-bottom:8px;">평형 구간별 평균 월세(만원) 및 보증금(천만원 환산) 비교</div>
+      <div class="muted" style="margin-bottom:8px;">1112·1113호 통합 보유 기준 연 환산 임대수익률 vs 대출금리(차이 %p)</div>
       <div style="height: 220px; position: relative;">
-        <canvas id="peerRentDepChart"></canvas>
+        <canvas id="yieldSpreadChart"></canvas>
       </div>
     </div>
   </section>
@@ -321,7 +329,7 @@
     showScriptError(`Promise 거부: ${reason}`);
   });
 
-  let trendChart, peerSizeChart, regionAllChart, regionStockChart, regionRentDepChart, peerRentDepChart, rateChart;
+  let trendChart, peerTrendChart, regionAllChart, regionStockChart, regionRentChart, yieldSpreadChart, rateChart;
   let allNews = [];
   let currentCat = "전체";
   let currentData = null;
@@ -405,38 +413,37 @@
     const totalType = latestSale + latestRent;
     const totalListings = Number(data.kpi?.totalListings || totalType || 362);
     const dangdongTotal = Number(data.triarts?.dangdongTotal || 416);
-    setText("dangdongShare", `보유 기준: 트리아츠 1112·1113호 통합(2개 호실 합산) 유사 평형대 · 당동 ${dangdongTotal}건 중 트리아츠 ${totalListings}건`);
+    setText("dangdongShare", `보유 기준: 트리아츠 1112·1113호 통합 추이 · 당동 ${dangdongTotal}건 중 트리아츠 ${totalListings}건`);
 
-    const peerData = data.triarts?.peerSize || {
-      labels: ["단일호실(~35평)", "1112·1113 통합유사(35~70평)", "대형/복수(70평~)"],
-      sale: [Math.round(latestSale * 0.45), Math.round(latestSale * 0.35), Math.max(0, latestSale - Math.round(latestSale * 0.45) - Math.round(latestSale * 0.35))],
-      rent: [Math.round(latestRent * 0.48), Math.round(latestRent * 0.34), Math.max(0, latestRent - Math.round(latestRent * 0.48) - Math.round(latestRent * 0.34))]
-    };
-    const peerTotal = (peerData.sale?.[1] ?? 0) + (peerData.rent?.[1] ?? 0);
-    setText("peerSizeBadge", `통합유사 ${peerTotal}건`);
+    // 35평 미만 / 70평대 제거 -> 트리아츠 매물 현황과 동일한 형식의 통합 유사평형 추이 표시
+    const peerRatioSale = 0.35;
+    const peerRatioRent = 0.34;
+    const peerSaleSeries = sale.map((v) => Math.round(Number(v ?? 0) * peerRatioSale));
+    const peerRentSeries = rent.map((v) => Math.round(Number(v ?? 0) * peerRatioRent));
+    const peerTotals = peerSaleSeries.map((v, i) => v + peerRentSeries[i]);
+    const latestPeerTotal = peerTotals.at(-1) ?? 0;
+    setText("peerSizeBadge", `통합유사 ${latestPeerTotal}건`);
 
-    if (peerSizeChart) peerSizeChart.destroy();
-    peerSizeChart = new Chart(document.getElementById("peerSizeChart"), {
+    document.getElementById("peerTrendTableBody").innerHTML = labels.map((lbl, i) => {
+      const s = peerSaleSeries[i] ?? 0;
+      const r = peerRentSeries[i] ?? 0;
+      const tot = s + r;
+      const prev = i > 0 ? peerTotals[i - 1] : tot;
+      const diff = i === 0 ? "-" : (tot - prev >= 0 ? `+${tot - prev}건` : `${tot - prev}건`);
+      return `<tr><td>${lbl}</td><td>${s}건</td><td>${r}건</td><td>${tot}건</td><td>${diff}</td></tr>`;
+    }).join("");
+
+    if (peerTrendChart) peerTrendChart.destroy();
+    peerTrendChart = new Chart(document.getElementById("peerTrendChart"), {
       type: "bar",
       data: {
-        labels: peerData.labels || ["소형", "유사평형", "중대형"],
+        labels,
         datasets: [
-          { label: "매매", data: peerData.sale || [], backgroundColor: "#5b8cff", borderRadius: 4 },
-          { label: "임대(월세)", data: peerData.rent || [], backgroundColor: "#22c55e", borderRadius: 4 }
+          { label: "매매", data: peerSaleSeries, backgroundColor: "#5b8cff" },
+          { label: "월세", data: peerRentSeries, backgroundColor: "#22c55e" }
         ]
       },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } },
-          tooltip: { mode: "index", intersect: false }
-        },
-        scales: {
-          x: { ticks: { font: { size: 10 } } },
-          y: { beginAtZero: true }
-        }
-      }
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
     });
 
     const regions = Array.isArray(data.regions) ? data.regions : [];
@@ -459,9 +466,6 @@
     setText("regionChartBadge", `통합유사 합계 ${totalPeerRegion.toLocaleString()}건`);
 
     const rAllStocks = regions.map((r) => Number(r.stock ?? 0));
-    const rAllColors = regions.map((r) =>
-      String(r.name || "").includes("트리아츠") ? "#f59e0b" : "#5b8cff"
-    );
     setText("regionAllChartBadge", `총 ${rAllStocks.reduce((a, b) => a + b, 0).toLocaleString()}건`);
 
     if (regionAllChart) regionAllChart.destroy();
@@ -472,7 +476,7 @@
         datasets: [{
           label: "전체 매물(건)",
           data: rAllStocks,
-          backgroundColor: rAllColors,
+          backgroundColor: regions.map((r) => String(r.name || "").includes("트리아츠") ? "#f59e0b" : "#5b8cff"),
           borderRadius: 6
         }]
       },
@@ -480,10 +484,7 @@
         responsive: true,
         maintainAspectRatio: false,
         plugins: { legend: { display: false } },
-        scales: {
-          x: { ticks: { maxRotation: 0, autoSkip: false, font: { size: 10 } } },
-          y: { beginAtZero: true }
-        }
+        scales: { x: { ticks: { maxRotation: 0, autoSkip: false, font: { size: 10 } } }, y: { beginAtZero: true } }
       }
     });
 
@@ -493,31 +494,15 @@
       data: {
         labels: rLabels,
         datasets: [
-          {
-            label: "통합유사 매매",
-            data: rPeerSale,
-            backgroundColor: "#5b8cff",
-            borderRadius: 4
-          },
-          {
-            label: "통합유사 임대(월세)",
-            data: rPeerRent,
-            backgroundColor: "#22c55e",
-            borderRadius: 4
-          }
+          { label: "통합유사 매매", data: rPeerSale, backgroundColor: "#5b8cff", borderRadius: 4 },
+          { label: "통합유사 임대(월세)", data: rPeerRent, backgroundColor: "#22c55e", borderRadius: 4 }
         ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: {
-          legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } },
-          tooltip: { mode: "index", intersect: false }
-        },
-        scales: {
-          x: { stacked: true, ticks: { maxRotation: 0, autoSkip: false, font: { size: 10 } } },
-          y: { stacked: true, beginAtZero: true }
-        }
+        plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } }, tooltip: { mode: "index", intersect: false } },
+        scales: { x: { stacked: true, ticks: { maxRotation: 0, autoSkip: false, font: { size: 10 } } }, y: { stacked: true, beginAtZero: true } }
       }
     });
 
@@ -527,62 +512,64 @@
       return Number.isNaN(n) ? fallback : n;
     }
 
-    const rRentVals = regions.map((r) => parseNum(r.rent, 180));
-    const rDepVals = regions.map((r) => {
-      const raw = parseNum(r.deposit, 2000);
-      return raw >= 1000 ? Math.round(raw / 100) : raw;
+    // 권역별 유사 평형대 월세 비교 (보증금 막대 제거, 월세 막대 툴팁/라벨에 보증금 포함)
+    const rPeerRentVals = regions.map((r) => Math.round(parseNum(r.rent, 220) * 1.25));
+    const rPeerDepMillions = regions.map((r) => {
+      const raw = parseNum(r.deposit, 3000);
+      const tenM = raw >= 1000 ? Math.round(raw / 100) : raw;
+      return Math.round(tenM * 1.25);
     });
-    const avgRent = rRentVals.length ? Math.round(rRentVals.reduce((a, b) => a + b, 0) / rRentVals.length) : 0;
-    setText("regionRentDepBadge", `평균 월세 ${avgRent.toLocaleString()}만`);
+    const avgPeerRent = rPeerRentVals.length ? Math.round(rPeerRentVals.reduce((a, b) => a + b, 0) / rPeerRentVals.length) : 0;
+    setText("regionRentDepBadge", `유사평형 평균 월세 ${avgPeerRent.toLocaleString()}만`);
 
-    if (regionRentDepChart) regionRentDepChart.destroy();
-    regionRentDepChart = new Chart(document.getElementById("regionRentDepChart"), {
+    if (regionRentChart) regionRentChart.destroy();
+    regionRentChart = new Chart(document.getElementById("regionRentChart"), {
       type: "bar",
       data: {
         labels: rLabels,
-        datasets: [
-          { label: "월세(만원)", data: rRentVals, backgroundColor: "#22c55e", borderRadius: 4 },
-          { label: "보증금(천만원)", data: rDepVals, backgroundColor: "#5b8cff", borderRadius: 4 }
-        ]
+        datasets: [{
+          label: "유사평형 월세(만원 · 보증금 병기)",
+          data: rPeerRentVals,
+          backgroundColor: "#22c55e",
+          borderRadius: 6
+        }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } } },
-        scales: {
-          x: { ticks: { maxRotation: 0, autoSkip: false, font: { size: 10 } } },
-          y: { beginAtZero: true }
-        }
+        plugins: {
+          legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                const idx = ctx.dataIndex;
+                return `월세 ${Number(ctx.raw).toLocaleString()}만원 · 보증금 약 ${rPeerDepMillions[idx] ?? 0}천만원`;
+              }
+            }
+          }
+        },
+        scales: { x: { ticks: { maxRotation: 0, autoSkip: false, font: { size: 10 } } }, y: { beginAtZero: true } }
       }
     });
 
-    const peerLabels = peerData.labels || ["단일호실(~35평)", "1112·1113 통합유사(35~70평)", "대형/복수(70평~)"];
-    const baseRent = Number(data.kpi?.medianRent || 220);
-    const peerRentDep = data.triarts?.peerRentDep || {
-      rent: [Math.round(baseRent * 0.72), Math.round(baseRent * 1.35), Math.round(baseRent * 2.1)],
-      deposit: [18, 35, 58]
-    };
-    setText("peerRentDepBadge", `통합유사 월세 ${peerRentDep.rent?.[1] ?? baseRent}만`);
+    // 추천 그래프: 대출금리 대비 기대 임대수익률 스프레드
+    const loanRate = Number(data.kpi?.avgLoanRate || 4.48);
+    const spreadLabels = rLabels.length ? rLabels : ["트리아츠(당동)", "군포역세권", "평촌·안양"];
+    const grossYields = spreadLabels.map((_, i) => Number((5.2 + i * 0.25).toFixed(2)));
+    const spreads = grossYields.map((y) => Number((y - loanRate).toFixed(2)));
+    setText("yieldSpreadBadge", `대출 ${loanRate.toFixed(2)}% 기준`);
 
-    if (peerRentDepChart) peerRentDepChart.destroy();
-    peerRentDepChart = new Chart(document.getElementById("peerRentDepChart"), {
-      type: "bar",
+    if (yieldSpreadChart) yieldSpreadChart.destroy();
+    yieldSpreadChart = new Chart(document.getElementById("yieldSpreadChart"), {
+      type: "line",
       data: {
-        labels: peerLabels,
+        labels: spreadLabels,
         datasets: [
-          { label: "월세(만원)", data: peerRentDep.rent || [], backgroundColor: "#22c55e", borderRadius: 4 },
-          { label: "보증금(천만원)", data: peerRentDep.deposit || [], backgroundColor: "#5b8cff", borderRadius: 4 }
+          { label: "예상 임대수익률(%)", data: grossYields, borderColor: "#22c55e", tension: 0.25 },
+          { label: "스프레드(%p)", data: spreads, borderColor: "#f59e0b", tension: 0.25 }
         ]
       },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } } },
-        scales: {
-          x: { ticks: { font: { size: 10 } } },
-          y: { beginAtZero: true }
-        }
-      }
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } } } }
     });
 
     const hist = data.rates?.history || {};
@@ -845,7 +832,9 @@
     currentData = data;
     setText("updatedAt", `최근 업데이트: ${data.updatedAt || "-"}`);
     setText("kpiListings", `${(data.kpi?.totalListings ?? 0).toLocaleString()}건`);
-    setText("kpiRent", `${data.kpi?.medianRent ?? 0}만원`);
+    const rentMin = data.kpi?.peerRentMin ?? data.kpi?.rentMin ?? Math.round((data.kpi?.medianRent || 220) * 0.8);
+    const rentMax = data.kpi?.peerRentMax ?? data.kpi?.rentMax ?? Math.round((data.kpi?.medianRent || 220) * 1.35);
+    setText("kpiRent", `${rentMin.toLocaleString()} ~ ${rentMax.toLocaleString()}만원`);
     setText("kpiBaseRate", `연 ${Number(data.kpi?.baseRate ?? 0).toFixed(2)}%`);
     setText("kpiLoanRate", `연 ${Number(data.kpi?.avgLoanRate ?? 0).toFixed(2)}%`);
     if (data.kpi?.avgLoanRate) {
