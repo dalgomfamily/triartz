@@ -155,19 +155,19 @@
     </div>
     <div class="card">
       <div class="card-head">
-        <h2 class="section-title">매물 유형 비중 (매매 / 월세)</h2>
-        <span class="meta-badge" id="ratioBadge">-</span>
+        <h2 class="section-title">트리아츠 유사 평형대 매물 현황</h2>
+        <span class="meta-badge" id="peerSizeBadge">1112·1113호 기준</span>
       </div>
-      <div style="height: 190px; position: relative;">
-        <canvas id="ratioChart"></canvas>
+      <div class="muted" id="dangdongShare" style="margin-bottom:8px;"></div>
+      <div style="height: 165px; position: relative;">
+        <canvas id="peerSizeChart"></canvas>
       </div>
-      <div class="muted" id="dangdongShare" style="margin-top:8px;"></div>
       <div style="border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px;">
         <div class="card-head" style="margin-bottom:6px;">
-          <h3 class="section-title" style="font-size:14px;">권역별 임대현황 그래프 (매매 / 임대 구분)</h3>
+          <h3 class="section-title" style="font-size:14px;">권역별 유사 평형대 비교 (매매 / 임대)</h3>
           <span class="meta-badge" id="regionChartBadge">권역 비교</span>
         </div>
-        <div style="height: 170px; position: relative;">
+        <div style="height: 165px; position: relative;">
           <canvas id="regionStockChart"></canvas>
         </div>
       </div>
@@ -282,7 +282,7 @@
     showScriptError(`Promise 거부: ${reason}`);
   });
 
-  let trendChart, ratioChart, regionStockChart, rateChart;
+  let trendChart, peerSizeChart, regionStockChart, rateChart;
   let allNews = [];
   let currentCat = "전체";
   let currentData = null;
@@ -364,43 +364,60 @@
     const latestSale = Number(sale[sale.length - 1] ?? 0);
     const latestRent = Number(rent[rent.length - 1] ?? 0);
     const totalType = latestSale + latestRent;
-    const rentPct = totalType ? Math.round((latestRent / totalType) * 100) : 0;
-    setText("ratioBadge", `월세 ${rentPct}%`);
-    setText("dangdongShare", `군포 당동 전체 ${data.triarts?.dangdongTotal || 416}건 중 트리아츠 ${data.kpi?.totalListings || 362}건 (${Math.round(((data.kpi?.totalListings || 362) / (data.triarts?.dangdongTotal || 416)) * 100)}%)`);
+    const totalListings = Number(data.kpi?.totalListings || totalType || 362);
+    const dangdongTotal = Number(data.triarts?.dangdongTotal || 416);
+    setText("dangdongShare", `보유 기준: 트리아츠 1112·1113호 유사 평형대 · 당동 ${dangdongTotal}건 중 트리아츠 ${totalListings}건`);
 
-    if (ratioChart) ratioChart.destroy();
-    ratioChart = new Chart(document.getElementById("ratioChart"), {
-      type: "doughnut",
+    const peerData = data.triarts?.peerSize || {
+      labels: ["소형(~25평)", "유사평형(25~45평)", "중대형(45평~)"],
+      sale: [Math.round(latestSale * 0.25), Math.round(latestSale * 0.5), Math.max(0, latestSale - Math.round(latestSale * 0.25) - Math.round(latestSale * 0.5))],
+      rent: [Math.round(latestRent * 0.22), Math.round(latestRent * 0.53), Math.max(0, latestRent - Math.round(latestRent * 0.22) - Math.round(latestRent * 0.53))]
+    };
+    const peerTotal = (peerData.sale?.[1] ?? 0) + (peerData.rent?.[1] ?? 0);
+    setText("peerSizeBadge", `유사평형 ${peerTotal}건`);
+
+    if (peerSizeChart) peerSizeChart.destroy();
+    peerSizeChart = new Chart(document.getElementById("peerSizeChart"), {
+      type: "bar",
       data: {
-        labels: ["매매", "월세"],
-        datasets: [{ data: [latestSale, latestRent], backgroundColor: ["#5b8cff", "#22c55e"] }]
+        labels: peerData.labels || ["소형", "유사평형", "중대형"],
+        datasets: [
+          { label: "매매", data: peerData.sale || [], backgroundColor: "#5b8cff", borderRadius: 4 },
+          { label: "임대(월세)", data: peerData.rent || [], backgroundColor: "#22c55e", borderRadius: 4 }
+        ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { position: "bottom" } }
+        plugins: {
+          legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } },
+          tooltip: { mode: "index", intersect: false }
+        },
+        scales: {
+          x: { ticks: { font: { size: 10 } } },
+          y: { beginAtZero: true }
+        }
       }
     });
 
     const regions = Array.isArray(data.regions) ? data.regions : [];
     const rLabels = regions.map((r) => r.name || "");
     const defaultSaleRatio = totalType > 0 ? latestSale / totalType : 0.46;
-    const rSale = regions.map((r) => {
-      if (r.sale != null && !Number.isNaN(Number(r.sale))) return Number(r.sale);
+    const peerFactor = 0.5;
+    const rPeerSale = regions.map((r) => {
+      if (r.peerSale != null && !Number.isNaN(Number(r.peerSale))) return Number(r.peerSale);
       const stock = Number(r.stock ?? 0);
       const ratio = r.saleRatio != null ? Number(r.saleRatio) : defaultSaleRatio;
-      return Math.round(stock * ratio);
+      return Math.round(stock * ratio * peerFactor);
     });
-    const rRent = regions.map((r, idx) => {
-      if (r.rentCount != null && !Number.isNaN(Number(r.rentCount))) return Number(r.rentCount);
+    const rPeerRent = regions.map((r, idx) => {
+      if (r.peerRent != null && !Number.isNaN(Number(r.peerRent))) return Number(r.peerRent);
       const stock = Number(r.stock ?? 0);
-      return Math.max(0, stock - rSale[idx]);
+      const peerStock = Math.round(stock * peerFactor);
+      return Math.max(0, peerStock - rPeerSale[idx]);
     });
-    const totalRegionStock = regions.reduce((acc, r, i) => {
-      const s = Number(r.stock ?? 0);
-      return acc + (s > 0 ? s : rSale[i] + rRent[i]);
-    }, 0);
-    setText("regionChartBadge", `총 ${totalRegionStock.toLocaleString()}건`);
+    const totalPeerRegion = rPeerSale.reduce((a, b) => a + b, 0) + rPeerRent.reduce((a, b) => a + b, 0);
+    setText("regionChartBadge", `유사평형 합계 ${totalPeerRegion.toLocaleString()}건`);
 
     if (regionStockChart) regionStockChart.destroy();
     regionStockChart = new Chart(document.getElementById("regionStockChart"), {
@@ -409,14 +426,14 @@
         labels: rLabels,
         datasets: [
           {
-            label: "매매",
-            data: rSale,
+            label: "유사평형 매매",
+            data: rPeerSale,
             backgroundColor: "#5b8cff",
             borderRadius: 4
           },
           {
-            label: "임대(월세)",
-            data: rRent,
+            label: "유사평형 임대(월세)",
+            data: rPeerRent,
             backgroundColor: "#22c55e",
             borderRadius: 4
           }
