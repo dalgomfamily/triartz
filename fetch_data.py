@@ -1,7 +1,9 @@
 import os
 import json
 import re
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
+from urllib.parse import quote
 import requests
 
 KST = timezone(timedelta(hours=9))
@@ -16,7 +18,7 @@ def load_existing():
     return {}
 
 def strip_html(text):
-    return re.sub(r"<[^>]+>", "", text or "").replace("&quot;", '"').replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
+    return re.sub(r"<[^>]+>", "", text or "").replace("&quot;", '"').replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").strip()
 
 def classify_news(title, desc):
     text = f"{title} {desc}"
@@ -26,35 +28,38 @@ def classify_news(title, desc):
         return "정책·제도개선"
     return "시장·공실동향"
 
-def fetch_naver_news(query="지식산업센터", display=10):
-    client_id = os.environ.get("NAVER_CLIENT_ID")
-    client_secret = os.environ.get("NAVER_CLIENT_SECRET")
-    if not client_id or not client_secret:
-        print("NAVER API 키가 설정되지 않아 기존 뉴스를 유지합니다.")
-        return None
-
-    url = "https://openapi.naver.com/v1/search/news.json"
-    headers = {
-        "X-Naver-Client-Id": client_id,
-        "X-Naver-Client-Secret": client_secret,
-    }
-    params = {"query": query, "display": display, "sort": "date"}
-    resp = requests.get(url, headers=headers, params=params, timeout=15)
+def fetch_google_news_rss(query="지식산업센터", display=12):
+    encoded_query = quote(query)
+    url = f"https://news.google.com/rss/search?q={encoded_query}&hl=ko&gl=KR&ceid=KR:ko"
+    resp = requests.get(url, timeout=15, headers={"User-Agent": "Mozilla/5.0"})
     resp.raise_for_status()
-    items = resp.json().get("items", [])
+
+    root = ET.fromstring(resp.content)
+    items = root.findall(".//item")[:display]
 
     results = []
     for item in items:
-        title = strip_html(item.get("title", ""))
-        desc = strip_html(item.get("description", ""))
-        pub_date = item.get("pubDate", "")
+        raw_title = item.findtext("title") or ""
+        source_el = item.find("source")
+        source = source_el.text if source_el is not None and source_el.text else "구글 뉴스"
+
+        if " - " in raw_title and source in raw_title:
+            title = raw_title.rsplit(" - ", 1)[0].strip()
+        else:
+            title = raw_title.strip()
+
+        desc = strip_html(item.findtext("description") or "")
+        pub_date = item.findtext("pubDate") or ""
+        link = item.findtext("link") or "#"
+        date_str = pub_date[:16] if pub_date else NOW_STR[:10]
+
         results.append({
             "category": classify_news(title, desc),
             "title": title,
-            "summary": desc,
-            "source": "네이버 뉴스",
-            "date": pub_date[:16] if pub_date else NOW_STR[:10],
-            "url": item.get("originallink") or item.get("link") or "#"
+            "summary": desc if desc else f"{source} 기사 보기",
+            "source": source,
+            "date": date_str,
+            "url": link
         })
     return results
 
@@ -64,7 +69,6 @@ def fetch_bok_base_rate():
         print("ECOS API 키가 설정되지 않아 기존 기준금리를 유지합니다.")
         return None
 
-    # 한국은행 기준금리 (통계표코드 722Y001, 항목코드 0101000)
     url = f"https://ecos.bok.or.kr/api/StatisticSearch/{ecos_key}/json/kr/1/1/722Y001/M/202501/202712/0101000"
     resp = requests.get(url, timeout=15)
     resp.raise_for_status()
@@ -79,9 +83,10 @@ def main():
     data["updatedAt"] = NOW_STR
 
     try:
-        news = fetch_naver_news("지식산업센터", display=12)
+        news = fetch_google_news_rss("지식산업센터", display=12)
         if news:
             data["news"] = news
+            print(f"구글 뉴스 RSS 수집 완료: {len(news)}건")
     except Exception as e:
         print(f"뉴스 수집 실패: {e}")
 

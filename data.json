@@ -1,14 +1,49 @@
 {
-  "updatedAt": "2026-12-23 15:22 KST",
+  "updatedAt": "2026-12-23 16:11 KST",
   "kpi": {
     "totalListings": 362,
     "medianRent": 190,
     "baseRate": 3.25,
     "avgLoanRate": 4.48
   },
+  "triarts": {
+    "dangdongTotal": 416,
+    "trend": {
+      "labels": [
+        "2026년 6월",
+        "2026년 9월"
+      ],
+      "sale": [
+        142,
+        168
+      ],
+      "rent": [
+        165,
+        194
+      ]
+    }
+  },
   "rates": {
     "baseRate": 3.25,
-    "avgLoanRate": 4.48
+    "avgLoanRate": 4.48,
+    "history": {
+      "labels": [
+        "2025.Q3",
+        "2025.Q4",
+        "2026.Q1",
+        "2026.Q2",
+        "2026.Q3",
+        "현재"
+      ],
+      "values": [
+        2.75,
+        2.75,
+        3.0,
+        3.0,
+        3.25,
+        3.25
+      ]
+    }
   },
   "regions": [
     {

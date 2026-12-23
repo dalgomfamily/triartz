@@ -26,8 +26,6 @@ jobs:
 
       - name: Fetch latest news and rates
         env:
-          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
-          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
           ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
         run: python fetch_data.py
 
