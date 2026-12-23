@@ -30,7 +30,7 @@
       </div>
     </header>
 
-    <!-- 1. 핵심 KPI 카드 (최초 버전 유지) -->
+    <!-- 1. 핵심 KPI 카드 -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="bg-white dark:bg-slate-900 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
         <p class="text-xs text-slate-500 dark:text-slate-400">총 공개 매물</p>
@@ -50,7 +50,7 @@
       </div>
     </section>
 
-    <!-- 2. 트리아츠 임대현황 (최초 버전 형식 유지: 매물 변화 막대/도넛 + 비중 프로그레스 바) -->
+    <!-- 2. 트리아츠 임대현황 -->
     <section class="grid lg:grid-cols-3 gap-6">
       <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
         <h2 class="text-lg font-semibold">트리아츠 매물 변화 추이 (6월 vs 9월)</h2>
@@ -74,11 +74,31 @@
       </div>
     </section>
 
-    <!-- 3. 금리 추이 및 이자 계산기 (최초 버전 유지) -->
+    <!-- 3. 금리 추이(테이블 + 업데이트 정보) 및 이자 계산기 -->
     <section class="grid lg:grid-cols-2 gap-6">
       <div class="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
-        <h2 class="text-lg font-semibold">한국은행 기준금리 추이</h2>
-        <div class="h-56"><canvas id="rateChart"></canvas></div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-semibold">한국은행 기준금리 추이</h2>
+          <span id="rate-meta" class="text-xs px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+            갱신: 로딩 중... · 출처: ECOS
+          </span>
+        </div>
+
+        <div class="h-48"><canvas id="rateChart"></canvas></div>
+
+        <div class="overflow-x-auto pt-2">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                <th class="py-1.5 pr-3">기준 시점</th>
+                <th class="py-1.5 pr-3">기준금리</th>
+                <th class="py-1.5 pr-3">전회 대비</th>
+                <th class="py-1.5">업데이트 정보</th>
+              </tr>
+            </thead>
+            <tbody id="rate-tbody"></tbody>
+          </table>
+        </div>
       </div>
 
       <div class="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
@@ -108,9 +128,15 @@
       </div>
     </section>
 
-    <!-- 4. 군포·안양 권역별 현황 (data.json 연동) -->
+    <!-- 4. 군포·안양 권역별 현황 -->
     <section class="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
-      <h2 class="text-lg font-semibold">군포·안양 권역별 임대 현황</h2>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-semibold">군포·안양 권역별 임대 현황</h2>
+        <span id="region-meta" class="text-xs px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+          기준: 로딩 중...
+        </span>
+      </div>
+      <p id="region-note" class="text-xs text-slate-500 dark:text-slate-400"></p>
       <div class="h-64"><canvas id="regionChart"></canvas></div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left border-collapse">
@@ -121,7 +147,8 @@
               <th class="py-2 pr-4">보증금</th>
               <th class="py-2 pr-4">월세</th>
               <th class="py-2 pr-4">매물 수</th>
-              <th class="py-2">특징</th>
+              <th class="py-2 pr-4">특징</th>
+              <th class="py-2">기준/동기화</th>
             </tr>
           </thead>
           <tbody id="region-tbody"></tbody>
@@ -129,13 +156,13 @@
       </div>
     </section>
 
-    <!-- 5. 임차인 유치 전략 (data.json 연동) -->
+    <!-- 5. 임차인 유치 전략 -->
     <section class="space-y-3">
       <h2 class="text-lg font-semibold">권역 특징 및 임차인 유치 전략</h2>
       <div id="strategy-cards" class="grid md:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- 6. 지식산업센터 주요 뉴스 (data.json 자동 업데이트 연동) -->
+    <!-- 6. 지식산업센터 주요 뉴스 -->
     <section class="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-lg font-semibold">지식산업센터 주요 뉴스</h2>
@@ -259,6 +286,40 @@
         options: { responsive: true, maintainAspectRatio: false }
       });
 
+      const rateSource = data.rates?.source || '한국은행 ECOS';
+      const rateUpdatedAt = data.rates?.updatedAt || data.updatedAt || '-';
+      document.getElementById('rate-meta').textContent =
+        `갱신: ${rateUpdatedAt} · 출처: ${rateSource}`;
+
+      const rateRows = rateHistory.labels.map((label, idx) => {
+        const val = Number(rateHistory.values[idx]);
+        const prev = idx > 0 ? Number(rateHistory.values[idx - 1]) : null;
+        let diffText = '-';
+        if (prev !== null && !Number.isNaN(val) && !Number.isNaN(prev)) {
+          const diff = (val - prev).toFixed(2);
+          diffText = diff > 0 ? `+${diff}%p` : `${diff}%p`;
+        }
+        const rowUpdated = (data.rates?.historyUpdatedAt?.[idx]) || rateUpdatedAt;
+        return `
+          <tr class="border-b border-slate-100 dark:border-slate-800">
+            <td class="py-1.5 pr-3 font-medium">${label}</td>
+            <td class="py-1.5 pr-3">연 ${val.toFixed(2)}%</td>
+            <td class="py-1.5 pr-3">${diffText}</td>
+            <td class="py-1.5 text-slate-500 dark:text-slate-400">${rowUpdated} (${rateSource})</td>
+          </tr>
+        `;
+      });
+      document.getElementById('rate-tbody').innerHTML = rateRows.join('');
+
+      // 4) 권역별 임대현황 메타데이터 & 테이블
+      const rMeta = data.regionsMeta || {};
+      const rSource = rMeta.source || '공개 집계 스냅샷';
+      const rChecked = rMeta.lastCheckedAt || data.updatedAt || '-';
+      const rTotal = rMeta.regionTotalListings ? ` · 권역 합계 ${Number(rMeta.regionTotalListings).toLocaleString()}건` : '';
+      document.getElementById('region-meta').textContent = `${rSource}${rTotal} · 확인: ${rChecked}`;
+      document.getElementById('region-note').textContent =
+        rMeta.note || '권역별 매물·평단가는 공개 집계 기준이며, 실시간 자동 수집(뉴스·금리)과 별도로 표기됩니다.';
+
       const regions = data.regions || [];
       document.getElementById('region-tbody').innerHTML = regions.map(r => `
         <tr class="border-b border-slate-100 dark:border-slate-800">
@@ -267,7 +328,8 @@
           <td class="py-2 pr-4">${r.deposit}</td>
           <td class="py-2 pr-4">${r.rent}</td>
           <td class="py-2 pr-4">${r.stock}건</td>
-          <td class="py-2 text-slate-600 dark:text-slate-400">${r.note}</td>
+          <td class="py-2 pr-4 text-slate-600 dark:text-slate-400">${r.note}</td>
+          <td class="py-2 text-xs text-slate-500 dark:text-slate-400">${r.updatedAt || rSource}</td>
         </tr>
       `).join('');
 

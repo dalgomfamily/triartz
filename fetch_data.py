@@ -7,7 +7,8 @@ from urllib.parse import quote
 import requests
 
 KST = timezone(timedelta(hours=9))
-NOW_STR = datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
+NOW = datetime.now(KST)
+NOW_STR = NOW.strftime("%Y-%m-%d %H:%M KST")
 
 DATA_PATH = "data.json"
 
@@ -22,7 +23,7 @@ def strip_html(text):
 
 def classify_news(title, desc):
     text = f"{title} {desc}"
-    if any(k in text for k in ["트리아츠", "군포", "안양", "평촌", "인덕원", "당동"]):
+    if any(k in text for k in ["트리아츠", "군포", "안양", "평촌", "인덕원", "당동", "당정"]):
         return "트리아츠·지역"
     if any(k in text for k in ["정부", "국토부", "산단공", "용도변경", "용도전환", "제도", "규제", "업종", "완화", "정책"]):
         return "정책·제도개선"
@@ -63,24 +64,57 @@ def fetch_google_news_rss(query="지식산업센터", display=12):
         })
     return results
 
-def fetch_bok_base_rate():
+def ym_shift(dt, months_back):
+    year = dt.year
+    month = dt.month - months_back
+    while month <= 0:
+        month += 12
+        year -= 1
+    return f"{year}{month:02d}"
+
+def fetch_bok_base_rate_series(months_back=5):
     ecos_key = os.environ.get("ECOS_API_KEY")
     if not ecos_key:
-        print("ECOS API 키가 설정되지 않아 기존 기준금리를 유지합니다.")
+        print("ECOS API 키가 설정되지 않아 기존 금리 데이터를 유지합니다.")
         return None
 
-    url = f"https://ecos.bok.or.kr/api/StatisticSearch/{ecos_key}/json/kr/1/1/722Y001/M/202501/202712/0101000"
+    start_ym = ym_shift(NOW, months_back)
+    end_ym = f"{NOW.year}{NOW.month:02d}"
+    url = (
+        f"https://ecos.bok.or.kr/api/StatisticSearch/{ecos_key}/json/kr/"
+        f"1/50/722Y001/M/{start_ym}/{end_ym}/0101000"
+    )
     resp = requests.get(url, timeout=15)
     resp.raise_for_status()
     rows = resp.json().get("StatisticSearch", {}).get("row", [])
-    if rows:
-        latest = rows[-1]
-        return float(latest.get("DATA_VALUE"))
-    return None
+    if not rows:
+        return None
+
+    labels = [r.get("TIME", "") for r in rows]
+    values = [float(r.get("DATA_VALUE")) for r in rows if r.get("DATA_VALUE") is not None]
+    if not values:
+        return None
+
+    return {
+        "latest": values[-1],
+        "labels": labels,
+        "values": values,
+    }
 
 def main():
     data = load_existing()
     data["updatedAt"] = NOW_STR
+
+    # 권역별 임대현황 동기화 (공개 리포트 기준값 유지 + 최신 갱신 메타데이터 기록)
+    regions_meta = data.setdefault("regionsMeta", {})
+    regions_meta.setdefault("source", "네이버부동산·집사임당 주간 집계 (2026-09-16 기준)")
+    regions_meta.setdefault("areaBasis", "전용면적 기준 · 호가 중위값")
+    regions_meta.setdefault("regionTotalListings", 1383)
+    regions_meta["lastCheckedAt"] = NOW_STR
+
+    # 각 권역 항목에 updatedAt이 없으면 동기화 시각 반영
+    for r in data.get("regions", []):
+        r.setdefault("updatedAt", regions_meta.get("source", NOW_STR))
 
     try:
         news = fetch_google_news_rss("지식산업센터", display=12)
@@ -91,9 +125,18 @@ def main():
         print(f"뉴스 수집 실패: {e}")
 
     try:
-        base_rate = fetch_bok_base_rate()
-        if base_rate is not None:
-            data.setdefault("rates", {})["baseRate"] = base_rate
+        rate_info = fetch_bok_base_rate_series(months_back=5)
+        if rate_info:
+            rates = data.setdefault("rates", {})
+            rates["baseRate"] = rate_info["latest"]
+            rates["source"] = "한국은행 ECOS"
+            rates["updatedAt"] = NOW_STR
+            rates["history"] = {
+                "labels": rate_info["labels"],
+                "values": rate_info["values"],
+            }
+            rates["historyUpdatedAt"] = [NOW_STR for _ in rate_info["labels"]]
+            data.setdefault("kpi", {})["baseRate"] = rate_info["latest"]
     except Exception as e:
         print(f"기준금리 수집 실패: {e}")
 
