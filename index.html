@@ -1,808 +1,183 @@
 <!DOCTYPE html>
-<html lang="ko" class="light">
+<html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>군포트리아츠 지식산업센터 시장 동향</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#eff6ff',
-                            100: '#dbeafe',
-                            500: '#3b82f6',
-                            600: '#2563eb',
-                            700: '#1d4ed8',
-                            900: '#1e3a8a',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <!-- Google Fonts: Inter & Noto Sans KR -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Chart.js CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Lucide Icons CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <style>
-        body {
-            font-family: 'Inter', 'Noto Sans KR', sans-serif;
-            transition: background-color 0.3s ease, color 0.3s ease;
-        }
-        /* 커스텀 스크롤바 */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(156, 163, 175, 0.5);
-            border-radius: 3px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(107, 114, 128, 0.8);
-        }
-        .fade-in {
-            animation: fadeIn 0.4s ease-in-out;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes spin-once {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-        .animate-spin-once {
-            animation: spin-once 0.6s ease-in-out;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>군포 트리아츠 지식산업센터 대시보드</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
-
-    <!-- 상단 헤더 (Sticky) -->
-    <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="p-2 bg-brand-600 text-white rounded-xl shadow-sm">
-                        <i data-lucide="building-2" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
-                            군포트리아츠 지식산업센터 시장 동향
-                        </h1>
-                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                            <span class="inline-flex items-center gap-1 font-medium text-brand-600 dark:text-brand-400">
-                                <span class="w-1.5 h-1.5 rounded-full bg-brand-500 animate-pulse"></span>
-                                2026년 12월 기준
-                            </span>
-                            <span>•</span>
-                            <span id="last-updated-text">최근 확인: 2026-12-23 14:27:00</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-2 self-end sm:self-auto">
-                    <!-- 데이터 새로고침 버튼 -->
-                    <button id="refresh-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-all active:scale-95 border border-slate-200/60 dark:border-slate-700">
-                        <i data-lucide="refresh-cw" id="refresh-icon" class="w-4 h-4"></i>
-                        <span>데이터 새로고침</span>
-                    </button>
-                    <!-- 다크/라이트 토글 버튼 -->
-                    <button id="theme-toggle" aria-label="테마 전환" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-all border border-slate-200/60 dark:border-slate-700">
-                        <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
-                        <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold">군포 트리아츠 지식산업센터 대시보드</h1>
+        <p class="text-sm text-slate-500">최근 업데이트: <span id="updated-at">로딩 중...</span></p>
+      </div>
+      <button onclick="loadDashboardData()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition">
+        데이터 새로고침
+      </button>
     </header>
 
-    <!-- 알림 토스트 메시지 (alert 대체) -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-lg text-sm font-medium transition-all transform translate-y-2 opacity-0">
-        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
-        <span id="toast-message">데이터가 최신 상태로 갱신되었습니다.</span>
-    </div>
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <p class="text-xs text-slate-500">총 공개 매물</p>
+        <p class="text-2xl font-bold mt-1" id="kpi-listings">-</p>
+      </div>
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <p class="text-xs text-slate-500">월세 중위 호가</p>
+        <p class="text-2xl font-bold mt-1" id="kpi-rent">-</p>
+      </div>
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <p class="text-xs text-slate-500">한국은행 기준금리</p>
+        <p class="text-2xl font-bold mt-1" id="kpi-base-rate">-</p>
+      </div>
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+        <p class="text-xs text-slate-500">총대출 평균금리</p>
+        <p class="text-2xl font-bold mt-1" id="kpi-loan-rate">-</p>
+      </div>
+    </section>
 
-    <!-- 메인 콘텐츠 -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Regional Comparison Chart & Table -->
+    <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
+      <h2 class="text-lg font-semibold">군포·안양 권역별 임대 현황</h2>
+      <div class="h-64"><canvas id="regionChart"></canvas></div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500">
+              <th class="py-2 pr-4">권역</th>
+              <th class="py-2 pr-4">평단가(만)</th>
+              <th class="py-2 pr-4">보증금</th>
+              <th class="py-2 pr-4">월세</th>
+              <th class="py-2 pr-4">매물 수</th>
+              <th class="py-2">특징</th>
+            </tr>
+          </thead>
+          <tbody id="region-tbody"></tbody>
+        </table>
+      </div>
+    </section>
 
-        <!-- 핵심 KPI 카드 (4개) -->
-        <section aria-label="핵심 지표" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <!-- KPI 1 -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">트리아츠 총 공개 매물</span>
-                    <div class="p-2 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
-                        <i data-lucide="layers" class="w-4 h-4"></i>
-                    </div>
-                </div>
-                <div class="flex items-baseline gap-2">
-                    <span class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">362</span>
-                    <span class="text-sm font-medium text-slate-500 dark:text-slate-400">건</span>
-                    <span class="ml-auto inline-flex items-center text-xs font-medium px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-400">
-                        +118건
-                    </span>
-                </div>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">
-                    매매 <strong class="text-slate-700 dark:text-slate-200">109건</strong> / 월세 <strong class="text-slate-700 dark:text-slate-200">253건</strong> (2026.9 집계)
-                </p>
-            </div>
+    <!-- Strategies -->
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold">임차인 유치 전략</h2>
+      <div id="strategy-cards" class="grid md:grid-cols-3 gap-4"></div>
+    </section>
 
-            <!-- KPI 2 -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">월세 중위 호가</span>
-                    <div class="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400">
-                        <i data-lucide="banknote" class="w-4 h-4"></i>
-                    </div>
-                </div>
-                <div class="flex items-baseline gap-2">
-                    <span class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">190</span>
-                    <span class="text-sm font-medium text-slate-500 dark:text-slate-400">만원</span>
-                </div>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">
-                    최저 <strong class="text-slate-700 dark:text-slate-200">60만</strong> ~ 최고 <strong class="text-slate-700 dark:text-slate-200">2,120만</strong> 원
-                </p>
-            </div>
-
-            <!-- KPI 3 -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">한국은행 기준금리</span>
-                    <div class="p-2 rounded-lg bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400">
-                        <i data-lucide="landmark" class="w-4 h-4"></i>
-                    </div>
-                </div>
-                <div class="flex items-baseline gap-2">
-                    <span class="text-sm font-medium text-slate-500 dark:text-slate-400">연</span>
-                    <span class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">3.25%</span>
-                    <span class="ml-auto inline-flex items-center text-xs font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
-                        +0.25%p
-                    </span>
-                </div>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">
-                    2026.11.26 인상 결정 반영
-                </p>
-            </div>
-
-            <!-- KPI 4 -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">총대출 평균금리</span>
-                    <div class="p-2 rounded-lg bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400">
-                        <i data-lucide="percent" class="w-4 h-4"></i>
-                    </div>
-                </div>
-                <div class="flex items-baseline gap-2">
-                    <span class="text-sm font-medium text-slate-500 dark:text-slate-400">연</span>
-                    <span class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">4.48%</span>
-                </div>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">
-                    2026.9 말 잔액 기준 (수신 2.27%)
-                </p>
-            </div>
-        </section>
-
-        <!-- 섹션 1 & 2 그리드 (상단 메인 분석) -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            
-            <!-- 섹션 1: 군포트리아츠 임대현황 & 매물 변화 추이 (2칸 차지) -->
-            <section class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                            <i data-lucide="bar-chart-3" class="w-5 h-5 text-brand-600 dark:text-brand-400"></i>
-                            군포트리아츠 임대현황 & 매물 변화 추이
-                        </h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                            2026년 6월 대비 9월 매매 물량은 감소하고 월세 전환·임대 매물이 급증 (전체의 약 70%)
-                        </p>
-                    </div>
-                    <span class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium self-start sm:self-auto">
-                        매물 변화 비교 (건)
-                    </span>
-                </div>
-
-                <!-- 차트 영역 -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center flex-1">
-                    <div class="md:col-span-2 relative h-64 w-full">
-                        <canvas id="listingsBarChart"></canvas>
-                    </div>
-                    <div class="relative h-56 w-full flex flex-col items-center justify-center">
-                        <canvas id="listingsDoughnutChart"></canvas>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 font-medium">2026.9.16 기준 비중</p>
-                    </div>
-                </div>
-
-                <!-- 하단 요약 카드 (매매 중위 호가, 마피 현황, 대표 매물) -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6 pt-5 border-t border-slate-100 dark:border-slate-800">
-                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/50">
-                        <div class="text-xs text-slate-500 dark:text-slate-400 mb-1">매매 중위 호가</div>
-                        <div class="text-base font-bold text-slate-900 dark:text-white">8억 1,000만원</div>
-                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">전용·호실 위치별 편차 존재</div>
-                    </div>
-                    <div class="p-3.5 rounded-xl bg-rose-50/70 dark:bg-rose-900/20 border border-rose-100 dark:border-rose-900/40">
-                        <div class="text-xs text-rose-600 dark:text-rose-400 mb-1 font-medium">급매 · 마피(마이너스 프리미엄)</div>
-                        <div class="text-base font-bold text-rose-700 dark:text-rose-300">1,000 ~ 3,200만원</div>
-                        <div class="text-[11px] text-rose-600/80 dark:text-rose-400/80 mt-0.5">잔금 및 이자 부담에 따른 급매 출회</div>
-                    </div>
-                    <div class="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-900/40">
-                        <div class="text-xs text-emerald-700 dark:text-emerald-400 mb-1 font-medium">대표 임대 매물 예시</div>
-                        <div class="text-base font-bold text-emerald-800 dark:text-emerald-300">월세 140만원</div>
-                        <div class="text-[11px] text-emerald-700/80 dark:text-emerald-400/80 mt-0.5">전용 18평 / 분양 39평 기준</div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 섹션 2: 주변 지역(군포 당동 일대) 현황 비교 -->
-            <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
-                <div>
-                    <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                        <i data-lucide="map-pin" class="w-5 h-5 text-brand-600 dark:text-brand-400"></i>
-                        군포 당동 일대 현황 비교
-                    </h2>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        당동 지식산업센터 전체 매물 중 트리아츠 비중
-                    </p>
-
-                    <!-- 비중 시각화 프로그레스 카드 -->
-                    <div class="mt-5 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/50">
-                        <div class="flex items-end justify-between mb-2">
-                            <div>
-                                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">당동 전체 416건 중</span>
-                                <div class="text-2xl font-bold text-brand-600 dark:text-brand-400">87.0%</div>
-                            </div>
-                            <div class="text-right text-xs text-slate-600 dark:text-slate-300">
-                                <span class="font-bold text-slate-900 dark:text-white">362건</span> (트리아츠)
-                            </div>
-                        </div>
-                        <div class="w-full h-3 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden flex">
-                            <div class="bg-brand-600 h-full rounded-l-full transition-all duration-1000" style="width: 87%;"></div>
-                            <div class="bg-slate-400 dark:bg-slate-500 h-full rounded-r-full" style="width: 13%;"></div>
-                        </div>
-                        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mt-2">
-                            <span class="flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-brand-600"></span> 트리아츠 (362건)
-                            </span>
-                            <span class="flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-slate-400 dark:bg-slate-500"></span> 인근 기타 단지 (54건)
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- 주요 특징 및 임차인 유치 전략 -->
-                    <div class="mt-5 space-y-3">
-                        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                            권역 특징 및 임차인 유치 전략
-                        </h3>
-                        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
-                            <li class="flex items-start gap-2.5">
-                                <i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5"></i>
-                                <span><strong>신축 대단지 집중:</strong> 입주 초기 매물이 트리아츠에 쏠리며 단기 임대 경쟁이 심화된 상태입니다.</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5"></i>
-                                <span><strong>인근 노후 산단 대비 우위:</strong> 군포역세권 접근성과 드라이브인·최신 설계로 제조·물류·IT 기업 선호도가 높습니다.</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5"></i>
-                                <span><strong>렌트프리(무상임대) 전략:</strong> 공실 장기화 방지를 위해 2~3개월 렌트프리 및 보증금 탄력 조정이 활발합니다.</span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
+    <!-- News -->
+    <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-semibold">지식산업센터 주요 뉴스</h2>
+        <div class="flex gap-2 text-xs" id="news-filters">
+          <button data-cat="전체" class="px-3 py-1 rounded-full bg-indigo-600 text-white">전체</button>
+          <button data-cat="정책·제도개선" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700">정책·제도개선</button>
+          <button data-cat="시장·공실동향" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700">시장·공실동향</button>
+          <button data-cat="트리아츠·지역" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700">트리아츠·지역</button>
         </div>
+      </div>
+      <ul id="news-list" class="divide-y divide-slate-100"></ul>
+    </section>
+  </div>
 
-        <!-- 섹션 3: 한국은행 기준금리 및 대출금리 추이 + 이자 부담 계산기 -->
-        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
-                <div>
-                    <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                        <i data-lucide="trending-up" class="w-5 h-5 text-amber-500"></i>
-                        한국은행 기준금리 및 대출금리 추이
-                    </h2>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        2026년 하반기 연속 인상 기조에 따른 금융비용 부담 점검
-                    </p>
-                </div>
-                <div class="flex items-center gap-3 text-xs">
-                    <span class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 font-medium">
-                        기준금리 3.25%
-                    </span>
-                    <span class="px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 font-medium">
-                        평균 대출금리 4.48%
-                    </span>
-                </div>
-            </div>
+  <script>
+    let regionChartInstance = null;
+    let allNews = [];
+    let activeCat = "전체";
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-                <!-- 꺾은선 차트 -->
-                <div class="lg:col-span-2 relative h-64 w-full">
-                    <canvas id="interestRateChart"></canvas>
-                </div>
+    async function loadDashboardData() {
+      try {
+        const res = await fetch('./data.json?t=' + Date.now());
+        if (!res.ok) throw new Error('data.json fetch failed');
+        const data = await res.json();
+        renderDashboard(data);
+      } catch (e) {
+        document.getElementById('updated-at').textContent = 'data.json 로드 실패 (로컬 서버 또는 GitHub Pages에서 실행해 주세요)';
+        console.error(e);
+      }
+    }
 
-                <!-- 미니 위젯: 이자 부담 계산기 -->
-                <div class="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-700">
-                    <div class="flex items-center gap-2 mb-3">
-                        <i data-lucide="calculator" class="w-4 h-4 text-brand-600 dark:text-brand-400"></i>
-                        <h3 class="text-sm font-bold text-slate-900 dark:text-white">월 이자 부담 계산기</h3>
-                    </div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-4">
-                        만기일시상환 기준 예상 월 이자액을 간편하게 산출합니다. (수신금리 2.27% 참고)
-                    </p>
-                    
-                    <div class="space-y-3">
-                        <div>
-                            <label for="loan-amount" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                대출 원금 (만원)
-                            </label>
-                            <div class="relative">
-                                <input type="number" id="loan-amount" value="50000" min="0" step="1000"
-                                    class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all">
-                                <span class="absolute right-3 top-2 text-xs text-slate-400">만원</span>
-                            </div>
-                        </div>
+    function renderDashboard(data) {
+      document.getElementById('updated-at').textContent = data.updatedAt || '-';
+      document.getElementById('kpi-listings').textContent = (data.kpi?.totalListings ?? '-') + '건';
+      document.getElementById('kpi-rent').textContent = (data.kpi?.medianRent ?? '-') + '만원';
+      document.getElementById('kpi-base-rate').textContent = '연 ' + (data.rates?.baseRate ?? data.kpi?.baseRate ?? '-') + '%';
+      document.getElementById('kpi-loan-rate').textContent = '연 ' + (data.rates?.avgLoanRate ?? data.kpi?.avgLoanRate ?? '-') + '%';
 
-                        <div>
-                            <label for="interest-rate" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                                적용 금리 (연 %)
-                            </label>
-                            <div class="relative">
-                                <input type="number" id="interest-rate" value="4.48" min="0" max="20" step="0.05"
-                                    class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all">
-                                <span class="absolute right-3 top-2 text-xs text-slate-400">%</span>
-                            </div>
-                        </div>
+      const regions = data.regions || [];
+      const tbody = document.getElementById('region-tbody');
+      tbody.innerHTML = regions.map(r => `
+        <tr class="border-b border-slate-100">
+          <td class="py-2 pr-4 font-medium">${r.name}</td>
+          <td class="py-2 pr-4">${r.pricePerPy}</td>
+          <td class="py-2 pr-4">${r.deposit}</td>
+          <td class="py-2 pr-4">${r.rent}</td>
+          <td class="py-2 pr-4">${r.stock}건</td>
+          <td class="py-2 text-slate-600">${r.note}</td>
+        </tr>
+      `).join('');
 
-                        <div class="pt-3 mt-2 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between">
-                            <span class="text-xs font-medium text-slate-600 dark:text-slate-400">예상 월 이자</span>
-                            <div class="text-right">
-                                <span id="monthly-interest-result" class="text-lg font-bold text-brand-600 dark:text-brand-400">186.7</span>
-                                <span class="text-xs font-medium text-slate-600 dark:text-slate-300">만원 / 월</span>
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                            <span>연간 총 이자</span>
-                            <span id="yearly-interest-result">2,240.0만원</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
+      const ctx = document.getElementById('regionChart').getContext('2d');
+      if (regionChartInstance) regionChartInstance.destroy();
+      regionChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: regions.map(r => r.name),
+          datasets: [{
+            label: '임대 평단가 (만원/평)',
+            data: regions.map(r => r.pricePerPy),
+            backgroundColor: '#4f46e5',
+            borderRadius: 6
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
 
-        <!-- 섹션 4: 관련 주요 뉴스 피드 -->
-        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-                <div>
-                    <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                        <i data-lucide="newspaper" class="w-5 h-5 text-brand-600 dark:text-brand-400"></i>
-                        군포트리아츠 관련 주요 뉴스
-                    </h2>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        사업성, PF 리스크 및 입주·사용승인 관련 핵심 보도
-                    </p>
-                </div>
-
-                <!-- 카테고리 필터 버튼 -->
-                <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl self-start sm:self-auto" role="tablist">
-                    <button class="news-filter-btn active px-3 py-1.5 text-xs font-medium rounded-lg transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm" data-filter="all">
-                        전체
-                    </button>
-                    <button class="news-filter-btn px-3 py-1.5 text-xs font-medium rounded-lg transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white" data-filter="finance">
-                        사업·재무
-                    </button>
-                    <button class="news-filter-btn px-3 py-1.5 text-xs font-medium rounded-lg transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white" data-filter="leasing">
-                        입주·임대
-                    </button>
-                </div>
-            </div>
-
-            <!-- 뉴스 카드 리스트 -->
-            <div id="news-container" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <!-- 뉴스 1 -->
-                <article class="news-card group p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-brand-300 dark:hover:border-brand-700 bg-slate-50/50 dark:bg-slate-800/40 transition-all flex flex-col justify-between fade-in" data-category="finance">
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-2.5">
-                            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">
-                                사업·재무
-                            </span>
-                            <span class="text-xs text-slate-400">2026-09-07</span>
-                        </div>
-                        <h3 class="text-sm font-bold text-slate-900 dark:text-white leading-snug group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
-                            SK디앤디, 군포 트리아츠 관련 1,367억 규모 유상증자 및 750억 투입
-                        </h3>
-                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-                            대규모 유상증자를 통해 자금을 조달하고 군포 트리아츠 사업장에 750억원을 투입하기로 결정. 본PF 우발채무 1,600억원 관련 이슈도 함께 주목받고 있습니다.
-                        </p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                        <span class="font-medium">딜사이트</span>
-                        <span class="inline-flex items-center gap-1 text-brand-600 dark:text-brand-400 font-medium">
-                            핵심 요약 <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-                        </span>
-                    </div>
-                </article>
-
-                <!-- 뉴스 2 -->
-                <article class="news-card group p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-brand-300 dark:hover:border-brand-700 bg-slate-50/50 dark:bg-slate-800/40 transition-all flex flex-col justify-between fade-in" data-category="finance">
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-2.5">
-                            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">
-                                사업·재무
-                            </span>
-                            <span class="text-xs text-slate-400">2026-07-13</span>
-                        </div>
-                        <h3 class="text-sm font-bold text-slate-900 dark:text-white leading-snug group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
-                            군포 트리아츠 분양 및 PF 신용보강 리스크 우려 제기
-                        </h3>
-                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-                            고금리 기조와 지식산업센터 시장 침체 속에서 분양률 저조 및 PF 신용보강 리스크가 부각되며 시장 일각에서 '제2의 구로 생각공장' 우려가 제기되고 있습니다.
-                        </p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                        <span class="font-medium">딜사이트경제TV</span>
-                        <span class="inline-flex items-center gap-1 text-brand-600 dark:text-brand-400 font-medium">
-                            핵심 요약 <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-                        </span>
-                    </div>
-                </article>
-
-                <!-- 뉴스 3 -->
-                <article class="news-card group p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-brand-300 dark:hover:border-brand-700 bg-slate-50/50 dark:bg-slate-800/40 transition-all flex flex-col justify-between fade-in" data-category="leasing">
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-2.5">
-                            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
-                                입주·임대
-                            </span>
-                            <span class="text-xs text-slate-400">2026-03-18</span>
-                        </div>
-                        <h3 class="text-sm font-bold text-slate-900 dark:text-white leading-snug group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
-                            군포 트리아츠 지식산업센터 사용승인 예정, 군포역세권 첫 결실
-                        </h3>
-                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-                            군포역세권 복합개발사업의 첫 번째 결실인 군포 트리아츠가 사용승인을 앞두고 있으며, 본격적인 입주 및 임대 시장 공급이 시작될 예정입니다.
-                        </p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                        <span class="font-medium">프레스뉴스</span>
-                        <span class="inline-flex items-center gap-1 text-brand-600 dark:text-brand-400 font-medium">
-                            핵심 요약 <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-                        </span>
-                    </div>
-                </article>
-            </div>
-        </section>
-    </main>
-
-    <!-- 푸터 -->
-    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-                <div>
-                    <p class="font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                        데이터 출처 및 참고 안내
-                    </p>
-                    <p>
-                        출처: 집사임당중개법인, 딜사이트, 딜사이트경제TV, 프레스뉴스, 한국은행
-                    </p>
-                </div>
-                <div class="sm:text-right">
-                    <p>
-                        ※ 본 대시보드의 '데이터 새로고침' 기능은 실제 실시간 API 연동 대신 브라우저 내 타임스탬프 갱신 시뮬레이션으로 동작합니다.
-                    </p>
-                    <p class="mt-1">© 2026 Gunpo Triats Market Dashboard. All rights reserved.</p>
-                </div>
-            </div>
+      const stratEl = document.getElementById('strategy-cards');
+      stratEl.innerHTML = (data.strategies || []).map(s => `
+        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+          <h3 class="font-semibold text-indigo-700">${s.title}</h3>
+          <p class="text-sm text-slate-600 mt-2">${s.detail}</p>
         </div>
-    </footer>
+      `).join('');
 
-    <!-- 스크립트: 아이콘, 테마, 차트, 계산기, 필터, 새로고침 -->
-    <script>
-        // Lucide 아이콘 초기화
-        lucide.createIcons();
+      allNews = data.news || [];
+      renderNews();
+    }
 
-        // 차트 인스턴스 저장 변수
-        let barChart, doughnutChart, rateChart;
+    function renderNews() {
+      const list = document.getElementById('news-list');
+      const filtered = activeCat === '전체' ? allNews : allNews.filter(n => n.category === activeCat);
+      if (!filtered.length) {
+        list.innerHTML = '<li class="py-4 text-sm text-slate-500">해당 카테고리의 뉴스가 없습니다.</li>';
+        return;
+      }
+      list.innerHTML = filtered.map(n => `
+        <li class="py-3">
+          <div class="flex items-center gap-2 text-xs text-slate-500">
+            <span class="px-2 py-0.5 bg-slate-100 rounded text-slate-700">${n.category}</span>
+            <span>${n.source} · ${n.date}</span>
+          </div>
+          <a href="${n.url}" target="_blank" rel="noopener" class="block font-medium mt-1 hover:text-indigo-600">${n.title}</a>
+          <p class="text-sm text-slate-600 mt-0.5">${n.summary}</p>
+        </li>
+      `).join('');
+    }
 
-        // 현재 다크모드 여부 확인
-        function isDarkMode() {
-            return document.documentElement.classList.contains('dark');
-        }
+    document.getElementById('news-filters').addEventListener('click', (e) => {
+      if (e.target.tagName !== 'BUTTON') return;
+      activeCat = e.target.dataset.cat;
+      document.querySelectorAll('#news-filters button').forEach(btn => {
+        const isActive = btn.dataset.cat === activeCat;
+        btn.className = isActive
+          ? 'px-3 py-1 rounded-full bg-indigo-600 text-white'
+          : 'px-3 py-1 rounded-full bg-slate-100 text-slate-700';
+      });
+      renderNews();
+    });
 
-        // 차트 테마 색상 반환
-        function getChartColors() {
-            const dark = isDarkMode();
-            return {
-                textColor: dark ? '#cbd5e1' : '#475569',
-                gridColor: dark ? 'rgba(51, 65, 85, 0.5)' : 'rgba(226, 232, 240, 0.8)',
-                tooltipBg: dark ? '#1e293b' : '#0f172a',
-            };
-        }
-
-        // 모든 차트 초기화 및 렌더링
-        function initCharts() {
-            const colors = getChartColors();
-
-            // 공통 폰트 설정
-            Chart.defaults.font.family = "'Inter', 'Noto Sans KR', sans-serif";
-            Chart.defaults.color = colors.textColor;
-
-            // 1. 매물 변화 추이 막대 차트 (2026.6.2 vs 2026.9.16)
-            const barCtx = document.getElementById('listingsBarChart').getContext('2d');
-            if (barChart) barChart.destroy();
-            barChart = new Chart(barCtx, {
-                type: 'bar',
-                data: {
-                    labels: ['2026.06.02 집계', '2026.09.16 집계'],
-                    datasets: [
-                        {
-                            label: '매매 매물',
-                            data: [154, 109],
-                            backgroundColor: '#3b82f6',
-                            borderRadius: 6,
-                            barPercentage: 0.65,
-                        },
-                        {
-                            label: '월세 매물',
-                            data: [90, 253],
-                            backgroundColor: '#10b981',
-                            borderRadius: 6,
-                            barPercentage: 0.65,
-                        },
-                        {
-                            label: '합계',
-                            data: [244, 362],
-                            backgroundColor: isDarkMode() ? '#64748b' : '#94a3b8',
-                            borderRadius: 6,
-                            barPercentage: 0.65,
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'top',
-                            labels: { boxWidth: 12, usePointStyle: true, pointStyle: 'circle' }
-                        },
-                        tooltip: {
-                            backgroundColor: colors.tooltipBg,
-                            padding: 10,
-                            cornerRadius: 8,
-                            callbacks: {
-                                label: ctx => `${ctx.dataset.label}: ${ctx.raw}건`
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            grid: { color: colors.gridColor },
-                            ticks: { stepSize: 100 }
-                        },
-                        x: {
-                            grid: { display: false }
-                        }
-                    }
-                }
-            });
-
-            // 2. 2026.9.16 기준 도넛 차트
-            const doughnutCtx = document.getElementById('listingsDoughnutChart').getContext('2d');
-            if (doughnutChart) doughnutChart.destroy();
-            doughnutChart = new Chart(doughnutCtx, {
-                type: 'doughnut',
-                data: {
-                    labels: ['월세 (253건)', '매매 (109건)'],
-                    datasets: [{
-                        data: [253, 109],
-                        backgroundColor: ['#10b981', '#3b82f6'],
-                        borderWidth: 0,
-                        hoverOffset: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    cutout: '68%',
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: { boxWidth: 10, usePointStyle: true, pointStyle: 'circle', font: { size: 11 } }
-                        },
-                        tooltip: {
-                            backgroundColor: colors.tooltipBg,
-                            padding: 8,
-                            cornerRadius: 8,
-                            callbacks: {
-                                label: ctx => {
-                                    const pct = ((ctx.raw / 362) * 100).toFixed(1);
-                                    return `${ctx.label} (${pct}%)`;
-                                }
-                            }
-                        }
-                    }
-                }
-            });
-
-            // 3. 한국은행 기준금리 및 대출금리 꺾은선 차트
-            const rateCtx = document.getElementById('interestRateChart').getContext('2d');
-            if (rateChart) rateChart.destroy();
-            rateChart = new Chart(rateCtx, {
-                type: 'line',
-                data: {
-                    labels: ['2025.05.29', '2026.07.16', '2026.08.27', '2026.11.26'],
-                    datasets: [
-                        {
-                            label: '한국은행 기준금리 (%)',
-                            data: [2.50, 2.75, 3.00, 3.25],
-                            borderColor: '#f59e0b',
-                            backgroundColor: 'rgba(245, 158, 11, 0.12)',
-                            borderWidth: 3,
-                            pointRadius: 5,
-                            pointHoverRadius: 7,
-                            pointBackgroundColor: '#f59e0b',
-                            tension: 0.2,
-                            fill: true
-                        },
-                        {
-                            label: '총대출 평균금리 (2026.9 잔액 기준)',
-                            data: [null, null, 4.48, 4.48],
-                            borderColor: '#a855f7',
-                            borderDash: [5, 5],
-                            borderWidth: 2,
-                            pointRadius: 4,
-                            pointBackgroundColor: '#a855f7',
-                            tension: 0
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'top',
-                            labels: { boxWidth: 12, usePointStyle: true, pointStyle: 'circle' }
-                        },
-                        tooltip: {
-                            backgroundColor: colors.tooltipBg,
-                            padding: 10,
-                            cornerRadius: 8,
-                            callbacks: {
-                                label: ctx => `${ctx.dataset.label}: 연 ${ctx.raw.toFixed(2)}%`
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            min: 2.0,
-                            max: 5.0,
-                            grid: { color: colors.gridColor },
-                            ticks: {
-                                callback: val => val.toFixed(2) + '%'
-                            }
-                        },
-                        x: {
-                            grid: { display: false }
-                        }
-                    }
-                }
-            });
-        }
-
-        // 다크/라이트 모드 토글
-        const themeToggleBtn = document.getElementById('theme-toggle');
-        themeToggleBtn.addEventListener('click', () => {
-            document.documentElement.classList.toggle('dark');
-            initCharts();
-        });
-
-        // 토스트 알림 표시 함수
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            const toastMsg = document.getElementById('toast-message');
-            toastMsg.textContent = message;
-            toast.classList.remove('hidden');
-            toast.classList.add('flex');
-            setTimeout(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            }, 10);
-            setTimeout(() => {
-                toast.classList.add('translate-y-2', 'opacity-0');
-                setTimeout(() => {
-                    toast.classList.add('hidden');
-                    toast.classList.remove('flex');
-                }, 300);
-            }, 2500);
-        }
-
-        // 데이터 새로고침 시뮬레이션
-        const refreshBtn = document.getElementById('refresh-btn');
-        const refreshIcon = document.getElementById('refresh-icon');
-        const lastUpdatedText = document.getElementById('last-updated-text');
-
-        refreshBtn.addEventListener('click', () => {
-            refreshIcon.classList.remove('animate-spin-once');
-            void refreshIcon.offsetWidth; // 리플로우 강제
-            refreshIcon.classList.add('animate-spin-once');
-
-            const now = new Date();
-            const pad = n => String(n).padStart(2, '0');
-            const formatted = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-            
-            lastUpdatedText.textContent = `최근 확인: ${formatted}`;
-            showToast('최신 시장 동향 타임스탬프가 갱신되었습니다.');
-        });
-
-        // 이자 부담 계산기 로직
-        const loanAmountInput = document.getElementById('loan-amount');
-        const interestRateInput = document.getElementById('interest-rate');
-        const monthlyResultEl = document.getElementById('monthly-interest-result');
-        const yearlyResultEl = document.getElementById('yearly-interest-result');
-
-        function calculateInterest() {
-            const principal = parseFloat(loanAmountInput.value) || 0; // 만원
-            const rate = parseFloat(interestRateInput.value) || 0; // %
-            const yearly = principal * (rate / 100);
-            const monthly = yearly / 12;
-
-            monthlyResultEl.textContent = monthly.toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-            yearlyResultEl.textContent = yearly.toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '만원';
-        }
-
-        loanAmountInput.addEventListener('input', calculateInterest);
-        interestRateInput.addEventListener('input', calculateInterest);
-
-        // 뉴스 카테고리 필터 로직
-        const filterBtns = document.querySelectorAll('.news-filter-btn');
-        const newsCards = document.querySelectorAll('.news-card');
-
-        filterBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                // 버튼 활성화 스타일 변경
-                filterBtns.forEach(b => {
-                    b.classList.remove('active', 'bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
-                    b.classList.add('text-slate-600', 'dark:text-slate-400');
-                });
-                btn.classList.add('active', 'bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
-                btn.classList.remove('text-slate-600', 'dark:text-slate-400');
-
-                const filter = btn.getAttribute('data-filter');
-                newsCards.forEach(card => {
-                    const category = card.getAttribute('data-category');
-                    if (filter === 'all' || category === filter) {
-                        card.style.display = 'flex';
-                    } else {
-                        card.style.display = 'none';
-                    }
-                });
-            });
-        });
-
-        // 페이지 로드 시 차트 및 계산기 초기화
-        window.addEventListener('load', () => {
-            initCharts();
-            calculateInterest();
-        });
-    </script>
+    loadDashboardData();
+  </script>
 </body>
 </html>
