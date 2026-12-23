@@ -1,396 +1,677 @@
 <!DOCTYPE html>
-<html lang="ko" class="light">
+<html lang="ko" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>군포 트리아츠 지식산업센터 대시보드</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = { darkMode: 'class' }
-  </script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>군포 트리아츠 지식산업센터 대시보드</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #121a30;
+    --panel-2: #18223d;
+    --text: #eef2ff;
+    --muted: #9aa7c7;
+    --line: rgba(255,255,255,0.09);
+    --accent: #5b8cff;
+    --accent-2: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --danger-bg: rgba(239, 68, 68, 0.14);
+  }
+  [data-theme="light"] {
+    --bg: #f4f7fb;
+    --panel: #ffffff;
+    --panel-2: #f8fafc;
+    --text: #0f172a;
+    --muted: #64748b;
+    --line: rgba(15,23,42,0.1);
+    --accent: #2563eb;
+    --accent-2: #16a34a;
+    --warn: #d97706;
+    --danger: #dc2626;
+    --danger-bg: rgba(220, 38, 38, 0.1);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 72px;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 24px 20px 48px; }
+  header {
+    display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+    margin-bottom: 20px;
+  }
+  h1 { margin: 0; font-size: 22px; font-weight: 700; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  button {
+    background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    padding: 8px 12px; border-radius: 10px; cursor: pointer; font-size: 13px;
+  }
+  button:hover { border-color: var(--accent); }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px;
+  }
+  .card-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .kpi-label { color: var(--muted); font-size: 12px; }
+  .kpi-val { font-size: 26px; font-weight: 700; margin-top: 4px; }
+  .meta-badge {
+    font-size: 11px; color: var(--muted); background: var(--panel-2);
+    border: 1px solid var(--line); padding: 3px 8px; border-radius: 999px;
+  }
+  .section-title { font-size: 16px; font-weight: 700; margin: 0; }
+  .muted { color: var(--muted); font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { color: var(--muted); font-weight: 600; }
+  .calc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  input {
+    width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--panel-2); color: var(--text); font-size: 14px; margin-top: 4px;
+  }
+  .calc-out { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+  .calc-box { background: var(--panel-2); border-radius: 10px; padding: 12px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .news-item { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .news-item:last-child { border-bottom: 0; }
+  .news-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .news-title a { color: var(--text); text-decoration: none; font-weight: 600; }
+  .news-title a:hover { color: var(--accent); text-decoration: underline; }
+  #scriptErrorBar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999;
+    display: none; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 18px; background: var(--danger-bg); backdrop-filter: blur(8px);
+    border-top: 1px solid var(--danger); color: var(--text); font-size: 13px;
+  }
+  #scriptErrorBar.show { display: flex; }
+  .err-tag {
+    background: var(--danger); color: #fff; font-size: 11px; font-weight: 700;
+    padding: 2px 7px; border-radius: 6px; margin-right: 8px;
+  }
+  @media (max-width: 900px) {
+    .grid-4, .grid-2, .calc-grid { grid-template-columns: 1fr; }
+  }
+</style>
 </head>
-<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors">
-  <div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
-    <!-- Header -->
-    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-      <div>
-        <h1 class="text-2xl font-bold tracking-tight">군포 트리아츠 지식산업센터 대시보드</h1>
-        <p class="text-sm text-slate-500 dark:text-slate-400">
-          최근 업데이트: <span id="updated-at">로딩 중...</span>
-        </p>
-      </div>
-      <div class="flex items-center gap-2">
-        <button onclick="toggleTheme()" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-          🌙 / ☀️ 테마
-        </button>
-        <button onclick="loadDashboardData()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition">
-          데이터 새로고침
-        </button>
-      </div>
-    </header>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>군포 트리아츠 지식산업센터 대시보드</h1>
+      <div class="sub" id="updatedAt">최근 업데이트: 로딩 중...</div>
+    </div>
+    <div class="actions">
+      <button type="button" id="themeBtn">🌙 / ☀️ 테마</button>
+      <button type="button" id="refreshBtn">데이터 새로고침</button>
+    </div>
+  </header>
 
-    <!-- 1. 핵심 KPI 카드 -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white dark:bg-slate-900 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
-        <p class="text-xs text-slate-500 dark:text-slate-400">총 공개 매물</p>
-        <p class="text-2xl font-bold mt-1" id="kpi-listings">362건</p>
-      </div>
-      <div class="bg-white dark:bg-slate-900 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
-        <p class="text-xs text-slate-500 dark:text-slate-400">월세 중위 호가</p>
-        <p class="text-2xl font-bold mt-1" id="kpi-rent">190만원</p>
-      </div>
-      <div class="bg-white dark:bg-slate-900 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
-        <p class="text-xs text-slate-500 dark:text-slate-400">한국은행 기준금리</p>
-        <p class="text-2xl font-bold mt-1" id="kpi-base-rate">연 3.25%</p>
-      </div>
-      <div class="bg-white dark:bg-slate-900 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
-        <p class="text-xs text-slate-500 dark:text-slate-400">총대출 평균금리</p>
-        <p class="text-2xl font-bold mt-1" id="kpi-loan-rate">연 4.48%</p>
-      </div>
-    </section>
+  <section class="grid-4">
+    <div class="card">
+      <div class="kpi-label">총 공개 매물</div>
+      <div class="kpi-val" id="kpiListings">-</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">월세 중위 호가</div>
+      <div class="kpi-val" id="kpiRent">-</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">한국은행 기준금리</div>
+      <div class="kpi-val" id="kpiBaseRate">-</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">총대출 평균금리</div>
+      <div class="kpi-val" id="kpiLoanRate">-</div>
+    </div>
+  </section>
 
-    <!-- 2. 트리아츠 임대현황 -->
-    <section class="grid lg:grid-cols-3 gap-6">
-      <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
-        <h2 class="text-lg font-semibold">트리아츠 매물 변화 추이 (6월 vs 9월)</h2>
-        <div class="h-64"><canvas id="triartsTrendChart"></canvas></div>
+  <section class="grid-2">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="section-title">트리아츠 매물 변화 추이 (실시간 반영)</h2>
+        <span class="meta-badge" id="triartsUpdatedBadge">업데이트: 로딩 중...</span>
       </div>
-
-      <div class="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col justify-between space-y-6">
-        <div class="space-y-2">
-          <h2 class="text-lg font-semibold">매물 유형 비중 (매매 / 월세)</h2>
-          <div class="h-44"><canvas id="triartsDonutChart"></canvas></div>
-        </div>
-        <div class="space-y-2">
-          <div class="flex justify-between text-xs font-medium">
-            <span>군포 당동 전체 416건 중 트리아츠</span>
-            <span class="text-indigo-600 dark:text-indigo-400" id="share-text">362건 (87%)</span>
-          </div>
-          <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-3 overflow-hidden">
-            <div id="share-bar" class="bg-indigo-600 h-3 rounded-full" style="width: 87%"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. 금리 추이(테이블 + 업데이트 정보) 및 이자 계산기 -->
-    <section class="grid lg:grid-cols-2 gap-6">
-      <div class="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-lg font-semibold">한국은행 기준금리 추이</h2>
-          <span id="rate-meta" class="text-xs px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-            갱신: 로딩 중... · 출처: ECOS
-          </span>
-        </div>
-
-        <div class="h-48"><canvas id="rateChart"></canvas></div>
-
-        <div class="overflow-x-auto pt-2">
-          <table class="w-full text-xs text-left border-collapse">
-            <thead>
-              <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
-                <th class="py-1.5 pr-3">기준 시점</th>
-                <th class="py-1.5 pr-3">기준금리</th>
-                <th class="py-1.5 pr-3">전회 대비</th>
-                <th class="py-1.5">업데이트 정보</th>
-              </tr>
-            </thead>
-            <tbody id="rate-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
-        <h2 class="text-lg font-semibold">대출 이자 계산기</h2>
-        <div class="grid grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs text-slate-500 mb-1">대출 원금 (만원)</label>
-            <input id="calc-principal" type="number" value="30000" oninput="calcInterest()"
-              class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-500 mb-1">연 금리 (%)</label>
-            <input id="calc-rate" type="number" step="0.01" value="4.48" oninput="calcInterest()"
-              class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent text-sm" />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-4 pt-2">
-          <div class="p-4 rounded-lg bg-slate-100 dark:bg-slate-800">
-            <p class="text-xs text-slate-500 dark:text-slate-400">월 예상 이자</p>
-            <p class="text-xl font-bold text-indigo-600 dark:text-indigo-400 mt-1" id="calc-monthly">-</p>
-          </div>
-          <div class="p-4 rounded-lg bg-slate-100 dark:bg-slate-800">
-            <p class="text-xs text-slate-500 dark:text-slate-400">연 예상 이자</p>
-            <p class="text-xl font-bold mt-1" id="calc-yearly">-</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. 군포·안양 권역별 현황 -->
-    <section class="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-lg font-semibold">군포·안양 권역별 임대 현황</h2>
-        <span id="region-meta" class="text-xs px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-          기준: 로딩 중...
-        </span>
-      </div>
-      <p id="region-note" class="text-xs text-slate-500 dark:text-slate-400"></p>
-      <div class="h-64"><canvas id="regionChart"></canvas></div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left border-collapse">
+      <div class="muted" id="triartsSourceNote" style="margin-bottom:8px;">출처/동기화: 로딩 중...</div>
+      <canvas id="trendChart" height="170"></canvas>
+      <div style="margin-top:10px; overflow-x:auto;">
+        <table>
           <thead>
-            <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
-              <th class="py-2 pr-4">권역</th>
-              <th class="py-2 pr-4">평단가(만)</th>
-              <th class="py-2 pr-4">보증금</th>
-              <th class="py-2 pr-4">월세</th>
-              <th class="py-2 pr-4">매물 수</th>
-              <th class="py-2 pr-4">특징</th>
-              <th class="py-2">기준/동기화</th>
-            </tr>
+            <tr><th>기준 시점</th><th>매매</th><th>월세</th><th>합계</th><th>업데이트 정보</th></tr>
           </thead>
-          <tbody id="region-tbody"></tbody>
+          <tbody id="trendTableBody"></tbody>
         </table>
       </div>
-    </section>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2 class="section-title">매물 유형 비중 (매매 / 월세)</h2>
+        <span class="meta-badge" id="ratioBadge">-</span>
+      </div>
+      <canvas id="ratioChart" height="170"></canvas>
+      <div class="muted" id="dangdongShare" style="margin-top:10px;"></div>
+    </div>
+  </section>
 
-    <!-- 5. 임차인 유치 전략 -->
-    <section class="space-y-3">
-      <h2 class="text-lg font-semibold">권역 특징 및 임차인 유치 전략</h2>
-      <div id="strategy-cards" class="grid md:grid-cols-3 gap-4"></div>
-    </section>
-
-    <!-- 6. 지식산업센터 주요 뉴스 -->
-    <section class="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-lg font-semibold">지식산업센터 주요 뉴스</h2>
-        <div class="flex gap-2 text-xs" id="news-filters">
-          <button data-cat="전체" class="px-3 py-1 rounded-full bg-indigo-600 text-white">전체</button>
-          <button data-cat="정책·제도개선" class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">정책·제도개선</button>
-          <button data-cat="시장·공실동향" class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">시장·공실동향</button>
-          <button data-cat="트리아츠·지역" class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">트리아츠·지역</button>
+  <section class="grid-2">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="section-title">한국은행 기준금리 추이</h2>
+        <span class="meta-badge" id="rateMeta">갱신: 로딩 중...</span>
+      </div>
+      <canvas id="rateChart" height="160"></canvas>
+      <div style="margin-top:10px; overflow-x:auto;">
+        <table>
+          <thead>
+            <tr><th>기준 시점</th><th>기준금리</th><th>전회 대비</th><th>업데이트 정보</th></tr>
+          </thead>
+          <tbody id="rateTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h2 class="section-title" style="margin-bottom:10px;">대출 이자 계산기</h2>
+      <div class="calc-grid">
+        <div>
+          <label class="muted" for="loanPrincipal">대출 원금 (만원)</label>
+          <input id="loanPrincipal" type="number" value="30000" step="500" />
+        </div>
+        <div>
+          <label class="muted" for="loanRate">연 금리 (%)</label>
+          <input id="loanRate" type="number" value="4.48" step="0.05" />
+        </div>
+        <div>
+          <label class="muted" for="loanMonths">상환 기간 (개월, 참고)</label>
+          <input id="loanMonths" type="number" value="360" step="12" />
         </div>
       </div>
-      <ul id="news-list" class="divide-y divide-slate-100 dark:divide-slate-800"></ul>
-    </section>
-  </div>
-
-  <script>
-    let charts = {};
-    let allNews = [];
-    let activeCat = "전체";
-
-    function toggleTheme() {
-      document.documentElement.classList.toggle('dark');
-    }
-
-    function calcInterest() {
-      const principal = parseFloat(document.getElementById('calc-principal').value) || 0;
-      const rate = parseFloat(document.getElementById('calc-rate').value) || 0;
-      const yearly = principal * (rate / 100);
-      const monthly = yearly / 12;
-      document.getElementById('calc-monthly').textContent = Math.round(monthly).toLocaleString() + '만원';
-      document.getElementById('calc-yearly').textContent = Math.round(yearly).toLocaleString() + '만원';
-    }
-
-    function destroyChart(id) {
-      if (charts[id]) charts[id].destroy();
-    }
-
-    async function loadDashboardData() {
-      try {
-        const res = await fetch('./data.json?t=' + Date.now());
-        if (!res.ok) throw new Error('data.json fetch failed');
-        const data = await res.json();
-        renderDashboard(data);
-      } catch (e) {
-        document.getElementById('updated-at').textContent = 'data.json 로드 실패 (GitHub Pages 또는 로컬 서버에서 실행해 주세요)';
-        console.error(e);
-      }
-    }
-
-    function renderDashboard(data) {
-      document.getElementById('updated-at').textContent = data.updatedAt || '-';
-
-      const totalListings = data.kpi?.totalListings ?? 362;
-      const medianRent = data.kpi?.medianRent ?? 190;
-      const baseRate = data.rates?.baseRate ?? data.kpi?.baseRate ?? 3.25;
-      const loanRate = data.rates?.avgLoanRate ?? data.kpi?.avgLoanRate ?? 4.48;
-
-      document.getElementById('kpi-listings').textContent = totalListings + '건';
-      document.getElementById('kpi-rent').textContent = medianRent + '만원';
-      document.getElementById('kpi-base-rate').textContent = '연 ' + baseRate + '%';
-      document.getElementById('kpi-loan-rate').textContent = '연 ' + loanRate + '%';
-
-      document.getElementById('calc-rate').value = loanRate;
-      calcInterest();
-
-      const dangdongTotal = data.triarts?.dangdongTotal ?? 416;
-      const sharePct = Math.round((totalListings / dangdongTotal) * 100);
-      document.getElementById('share-text').textContent = `${totalListings}건 (${sharePct}%)`;
-      document.getElementById('share-bar').style.width = `${sharePct}%`;
-
-      const trend = data.triarts?.trend ?? {
-        labels: ['2026년 6월', '2026년 9월'],
-        sale: [142, 168],
-        rent: [165, 194]
-      };
-      destroyChart('triartsTrend');
-      charts.triartsTrend = new Chart(document.getElementById('triartsTrendChart').getContext('2d'), {
-        type: 'bar',
-        data: {
-          labels: trend.labels,
-          datasets: [
-            { label: '매매 매물', data: trend.sale, backgroundColor: '#6366f1', borderRadius: 6 },
-            { label: '월세 매물', data: trend.rent, backgroundColor: '#10b981', borderRadius: 6 }
-          ]
-        },
-        options: { responsive: true, maintainAspectRatio: false }
-      });
-
-      const latestSale = trend.sale[trend.sale.length - 1];
-      const latestRent = trend.rent[trend.rent.length - 1];
-      destroyChart('triartsDonut');
-      charts.triartsDonut = new Chart(document.getElementById('triartsDonutChart').getContext('2d'), {
-        type: 'doughnut',
-        data: {
-          labels: ['매매', '월세'],
-          datasets: [{
-            data: [latestSale, latestRent],
-            backgroundColor: ['#6366f1', '#10b981']
-          }]
-        },
-        options: { responsive: true, maintainAspectRatio: false, cutout: '65%' }
-      });
-
-      const rateHistory = data.rates?.history ?? {
-        labels: ['2025.Q3', '2025.Q4', '2026.Q1', '2026.Q2', '2026.Q3', '현재'],
-        values: [2.75, 2.75, 3.00, 3.00, 3.25, baseRate]
-      };
-      destroyChart('rate');
-      charts.rate = new Chart(document.getElementById('rateChart').getContext('2d'), {
-        type: 'line',
-        data: {
-          labels: rateHistory.labels,
-          datasets: [{
-            label: '기준금리 (%)',
-            data: rateHistory.values,
-            borderColor: '#f59e0b',
-            backgroundColor: 'rgba(245, 158, 11, 0.15)',
-            fill: true,
-            tension: 0.3
-          }]
-        },
-        options: { responsive: true, maintainAspectRatio: false }
-      });
-
-      const rateSource = data.rates?.source || '한국은행 ECOS';
-      const rateUpdatedAt = data.rates?.updatedAt || data.updatedAt || '-';
-      document.getElementById('rate-meta').textContent =
-        `갱신: ${rateUpdatedAt} · 출처: ${rateSource}`;
-
-      const rateRows = rateHistory.labels.map((label, idx) => {
-        const val = Number(rateHistory.values[idx]);
-        const prev = idx > 0 ? Number(rateHistory.values[idx - 1]) : null;
-        let diffText = '-';
-        if (prev !== null && !Number.isNaN(val) && !Number.isNaN(prev)) {
-          const diff = (val - prev).toFixed(2);
-          diffText = diff > 0 ? `+${diff}%p` : `${diff}%p`;
-        }
-        const rowUpdated = (data.rates?.historyUpdatedAt?.[idx]) || rateUpdatedAt;
-        return `
-          <tr class="border-b border-slate-100 dark:border-slate-800">
-            <td class="py-1.5 pr-3 font-medium">${label}</td>
-            <td class="py-1.5 pr-3">연 ${val.toFixed(2)}%</td>
-            <td class="py-1.5 pr-3">${diffText}</td>
-            <td class="py-1.5 text-slate-500 dark:text-slate-400">${rowUpdated} (${rateSource})</td>
-          </tr>
-        `;
-      });
-      document.getElementById('rate-tbody').innerHTML = rateRows.join('');
-
-      // 4) 권역별 임대현황 메타데이터 & 테이블
-      const rMeta = data.regionsMeta || {};
-      const rSource = rMeta.source || '공개 집계 스냅샷';
-      const rChecked = rMeta.lastCheckedAt || data.updatedAt || '-';
-      const rTotal = rMeta.regionTotalListings ? ` · 권역 합계 ${Number(rMeta.regionTotalListings).toLocaleString()}건` : '';
-      document.getElementById('region-meta').textContent = `${rSource}${rTotal} · 확인: ${rChecked}`;
-      document.getElementById('region-note').textContent =
-        rMeta.note || '권역별 매물·평단가는 공개 집계 기준이며, 실시간 자동 수집(뉴스·금리)과 별도로 표기됩니다.';
-
-      const regions = data.regions || [];
-      document.getElementById('region-tbody').innerHTML = regions.map(r => `
-        <tr class="border-b border-slate-100 dark:border-slate-800">
-          <td class="py-2 pr-4 font-medium">${r.name}</td>
-          <td class="py-2 pr-4">${r.pricePerPy}</td>
-          <td class="py-2 pr-4">${r.deposit}</td>
-          <td class="py-2 pr-4">${r.rent}</td>
-          <td class="py-2 pr-4">${r.stock}건</td>
-          <td class="py-2 pr-4 text-slate-600 dark:text-slate-400">${r.note}</td>
-          <td class="py-2 text-xs text-slate-500 dark:text-slate-400">${r.updatedAt || rSource}</td>
-        </tr>
-      `).join('');
-
-      destroyChart('region');
-      charts.region = new Chart(document.getElementById('regionChart').getContext('2d'), {
-        type: 'bar',
-        data: {
-          labels: regions.map(r => r.name),
-          datasets: [{
-            label: '임대 평단가 (만원/평)',
-            data: regions.map(r => r.pricePerPy),
-            backgroundColor: '#4f46e5',
-            borderRadius: 6
-          }]
-        },
-        options: { responsive: true, maintainAspectRatio: false }
-      });
-
-      document.getElementById('strategy-cards').innerHTML = (data.strategies || []).map(s => `
-        <div class="bg-white dark:bg-slate-900 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
-          <h3 class="font-semibold text-indigo-600 dark:text-indigo-400">${s.title}</h3>
-          <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">${s.detail}</p>
+      <div class="calc-out">
+        <div class="calc-box">
+          <div class="muted">월 예상 이자</div>
+          <div class="kpi-val" id="monthlyInterest">-</div>
         </div>
-      `).join('');
+        <div class="calc-box">
+          <div class="muted">연 예상 이자</div>
+          <div class="kpi-val" id="yearlyInterest">-</div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-      allNews = data.news || [];
-      renderNews();
+  <section class="card" style="margin-bottom:16px;">
+    <div class="card-head">
+      <h2 class="section-title">군포·안양 권역별 임대 현황</h2>
+      <span class="meta-badge" id="regionMeta">기준: 로딩 중...</span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr><th>권역</th><th>평단가(만)</th><th>보증금</th><th>월세</th><th>매물 수</th><th>특징</th><th>기준/동기화</th></tr>
+        </thead>
+        <tbody id="regionTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 class="section-title">지식산업센터 주요 뉴스</h2>
+      <span class="meta-badge" id="newsMetaBadge">업데이트: 로딩 중...</span>
+    </div>
+    <div class="tabs" id="newsTabs">
+      <button type="button" class="tab active" data-cat="전체">전체</button>
+      <button type="button" class="tab" data-cat="정책·제도개선">정책·제도개선</button>
+      <button type="button" class="tab" data-cat="시장·공실동향">시장·공실동향</button>
+      <button type="button" class="tab" data-cat="트리아츠·지역">트리아츠·지역</button>
+    </div>
+    <div id="newsList"></div>
+  </section>
+</div>
+
+<div id="scriptErrorBar" role="alert" aria-live="assertive">
+  <div style="overflow-wrap:anywhere;">
+    <span class="err-tag">SCRIPT ERROR</span>
+    <span id="scriptErrorText"></span>
+  </div>
+  <button type="button" id="closeErrorBtn">닫기</button>
+</div>
+
+<script>
+(function () {
+  const errBar = document.getElementById("scriptErrorBar");
+  const errText = document.getElementById("scriptErrorText");
+  const closeErrBtn = document.getElementById("closeErrorBtn");
+
+  function showScriptError(msg) {
+    if (!errBar || !errText) return;
+    errText.textContent = msg;
+    errBar.classList.add("show");
+  }
+
+  if (closeErrBtn) {
+    closeErrBtn.addEventListener("click", () => errBar.classList.remove("show"));
+  }
+  window.addEventListener("error", (e) => {
+    const loc = e.filename ? ` (${e.filename}:${e.lineno})` : "";
+    showScriptError(`${e.message || "알 수 없는 스크립트 오류"}${loc}`);
+  });
+  window.addEventListener("unhandledrejection", (e) => {
+    const reason = e.reason && (e.reason.message || String(e.reason)) || "비동기 처리 오류";
+    showScriptError(`Promise 거부: ${reason}`);
+  });
+
+  let trendChart, ratioChart, rateChart;
+  let allNews = [];
+  let currentCat = "전체";
+  let currentData = null;
+
+  function setText(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  }
+
+  function calcInterest() {
+    const p = Number(document.getElementById("loanPrincipal").value) || 0;
+    const r = Number(document.getElementById("loanRate").value) || 0;
+    const yearly = p * (r / 100);
+    const monthly = yearly / 12;
+    setText("monthlyInterest", `${Math.round(monthly).toLocaleString()}만원`);
+    setText("yearlyInterest", `${Math.round(yearly).toLocaleString()}만원`);
+  }
+
+  function renderNews() {
+    const list = document.getElementById("newsList");
+    const filtered = currentCat === "전체"
+      ? allNews
+      : allNews.filter((n) => n.category === currentCat);
+
+    if (!filtered.length) {
+      list.innerHTML = `<div class="muted">해당 카테고리의 뉴스가 없습니다.</div>`;
+      return;
     }
+    list.innerHTML = filtered.map((n) => `
+      <div class="news-item">
+        <div class="news-meta">
+          <span>[${n.category || "일반"}]</span>
+          <span>${n.source || ""}</span>
+          <span>기사일: ${n.date || ""}</span>
+          <span>업데이트: ${n.updatedAt || currentData?.newsMeta?.updatedAt || currentData?.updatedAt || "-"}</span>
+        </div>
+        <div class="news-title">
+          <a href="${n.url || "#"}" target="_blank" rel="noopener noreferrer">${n.title || ""}</a>
+        </div>
+        <div class="muted" style="margin-top:4px;">${n.summary || ""}</div>
+      </div>
+    `).join("");
+  }
 
-    function renderNews() {
-      const list = document.getElementById('news-list');
-      const filtered = activeCat === '전체' ? allNews : allNews.filter(n => n.category === activeCat);
-      if (!filtered.length) {
-        list.innerHTML = '<li class="py-4 text-sm text-slate-500">해당 카테고리의 뉴스가 없습니다.</li>';
-        return;
-      }
-      list.innerHTML = filtered.map(n => `
-        <li class="py-3">
-          <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <span class="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-700 dark:text-slate-300">${n.category}</span>
-            <span>${n.source} · ${n.date}</span>
-          </div>
-          <a href="${n.url}" target="_blank" rel="noopener" class="block font-medium mt-1 hover:text-indigo-600 dark:hover:text-indigo-400">${n.title}</a>
-          <p class="text-sm text-slate-600 dark:text-slate-400 mt-0.5">${n.summary}</p>
-        </li>
-      `).join('');
-    }
+  function renderCharts(data) {
+    const trend = data.triarts?.trend || {};
+    const labels = trend.labels || [];
+    const sale = trend.sale || [];
+    const rent = trend.rent || [];
+    const trendUpdated = trend.updatedAt || [];
 
-    document.getElementById('news-filters').addEventListener('click', (e) => {
-      if (e.target.tagName !== 'BUTTON') return;
-      activeCat = e.target.dataset.cat;
-      document.querySelectorAll('#news-filters button').forEach(btn => {
-        const isActive = btn.dataset.cat === activeCat;
-        btn.className = isActive
-          ? 'px-3 py-1 rounded-full bg-indigo-600 text-white'
-          : 'px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
-      });
-      renderNews();
+    const triartsUpdatedAt = data.triarts?.updatedAt || data.updatedAt || "-";
+    setText("triartsUpdatedBadge", `업데이트: ${triartsUpdatedAt}`);
+    setText("triartsSourceNote", `출처: ${data.triarts?.source || "data.json"} · 당동 전체 ${data.triarts?.dangdongTotal || 416}건 기준`);
+
+    const tbody = document.getElementById("trendTableBody");
+    tbody.innerHTML = labels.map((lbl, i) => {
+      const s = Number(sale[i] ?? 0);
+      const r = Number(rent[i] ?? 0);
+      const upd = trendUpdated[i] || triartsUpdatedAt;
+      return `<tr><td>${lbl}</td><td>${s}건</td><td>${r}건</td><td>${s + r}건</td><td>${upd}</td></tr>`;
+    }).join("");
+
+    if (trendChart) trendChart.destroy();
+    trendChart = new Chart(document.getElementById("trendChart"), {
+      type: "bar",
+      data: {
+        labels,
+        datasets: [
+          { label: "매매", data: sale, backgroundColor: "#5b8cff" },
+          { label: "월세", data: rent, backgroundColor: "#22c55e" }
+        ]
+      },
+      options: { responsive: true, plugins: { legend: { position: "bottom" } } }
     });
 
-    loadDashboardData();
-  </script>
+    const latestSale = Number(sale[sale.length - 1] ?? 0);
+    const latestRent = Number(rent[rent.length - 1] ?? 0);
+    const totalType = latestSale + latestRent;
+    const rentPct = totalType ? Math.round((latestRent / totalType) * 100) : 0;
+    setText("ratioBadge", `월세 ${rentPct}%`);
+    setText("dangdongShare", `군포 당동 전체 ${data.triarts?.dangdongTotal || 416}건 중 트리아츠 ${data.kpi?.totalListings || 362}건 (${Math.round(((data.kpi?.totalListings || 362) / (data.triarts?.dangdongTotal || 416)) * 100)}%)`);
+
+    if (ratioChart) ratioChart.destroy();
+    ratioChart = new Chart(document.getElementById("ratioChart"), {
+      type: "doughnut",
+      data: {
+        labels: ["매매", "월세"],
+        datasets: [{ data: [latestSale, latestRent], backgroundColor: ["#5b8cff", "#22c55e"] }]
+      },
+      options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+    });
+
+    const hist = data.rates?.history || {};
+    const hLabels = hist.labels || [];
+    const hVals = hist.values || [];
+    const hUpd = hist.updatedAt || [];
+    const rateUpd = data.rates?.updatedAt || data.updatedAt || "-";
+    setText("rateMeta", `갱신: ${rateUpd} · 출처: ${data.rates?.source || "ECOS"}`);
+
+    document.getElementById("rateTableBody").innerHTML = hLabels.map((lbl, i) => {
+      const val = Number(hVals[i] ?? 0);
+      const prev = i > 0 ? Number(hVals[i - 1] ?? val) : val;
+      const diff = (val - prev).toFixed(2);
+      const diffStr = i === 0 ? "-" : (diff > 0 ? `+${diff}%p` : `${diff}%p`);
+      return `<tr><td>${lbl}</td><td>${val.toFixed(2)}%</td><td>${diffStr}</td><td>${hUpd[i] || rateUpd}</td></tr>`;
+    }).join("");
+
+    if (rateChart) rateChart.destroy();
+    rateChart = new Chart(document.getElementById("rateChart"), {
+      type: "line",
+      data: {
+        labels: hLabels,
+        datasets: [{ label: "기준금리(%)", data: hVals, borderColor: "#f59e0b", tension: 0.25 }]
+      },
+      options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+    });
+  }
+
+  const LIVE_CONFIG_KEY = "triarts_live_feed_url";
+  const CACHE_KEY = "triarts_dashboard_cache_v7";
+
+  function nowKstStr() {
+    const d = new Date();
+    const kst = new Date(d.getTime() + 9 * 60 * 60 * 1000);
+    return kst.toISOString().replace("T", " ").slice(0, 16) + " KST";
+  }
+
+  function classifyNews(title, desc) {
+    const text = `${title} ${desc}`;
+    if (["트리아츠", "군포", "안양", "평촌", "인덕원", "당동", "당정"].some((k) => text.includes(k))) return "트리아츠·지역";
+    if (["정부", "국토부", "산단공", "용도변경", "용도전환", "제도", "규제", "업종", "완화", "정책"].some((k) => text.includes(k))) return "정책·제도개선";
+    return "시장·공실동향";
+  }
+
+  function stripHtml(text) {
+    return (text || "").replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim();
+  }
+
+  async function fetchLiveNewsRss(nowStr) {
+    const rssUrl = "https://news.google.com/rss/search?q=" + encodeURIComponent("지식산업센터") + "&hl=ko&gl=KR&ceid=KR:ko";
+    const proxyUrl = "https://api.allorigins.win/raw?url=" + encodeURIComponent(rssUrl);
+    const res = await fetch(proxyUrl, { cache: "no-store" });
+    if (!res.ok) throw new Error(`RSS HTTP ${res.status}`);
+    const xmlText = await res.text();
+    const doc = new DOMParser().parseFromString(xmlText, "application/xml");
+    const items = Array.from(doc.querySelectorAll("item")).slice(0, 12);
+    if (!items.length) throw new Error("RSS 항목 없음");
+    return items.map((item) => {
+      const rawTitle = item.querySelector("title")?.textContent || "";
+      const source = item.querySelector("source")?.textContent || "구글 뉴스";
+      const title = rawTitle.includes(" - " + source) ? rawTitle.rsplit ? rawTitle : rawTitle.split(" - " + source)[0].trim() : rawTitle.trim();
+      const desc = stripHtml(item.querySelector("description")?.textContent || "");
+      const pubDate = item.querySelector("pubDate")?.textContent || "";
+      const link = item.querySelector("link")?.textContent || "#";
+      return {
+        category: classifyNews(title, desc),
+        title,
+        summary: desc || `${source} 기사 보기`,
+        source,
+        date: pubDate ? pubDate.slice(0, 16) : nowStr.slice(0, 10),
+        updatedAt: nowStr,
+        url: link
+      };
+    });
+  }
+
+  async function fetchPublicBokRate() {
+    const url = "https://ecos.bok.or.kr/api/StatisticSearch/sample/json/kr/1/10/722Y001/M/202507/202612/0101000";
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error(`ECOS HTTP ${res.status}`);
+    const json = await res.json();
+    const rows = json?.StatisticSearch?.row || [];
+    if (!rows.length) throw new Error("ECOS 데이터 없음");
+    return {
+      labels: rows.map((r) => r.TIME),
+      values: rows.map((r) => Number(r.DATA_VALUE)).filter((v) => !Number.isNaN(v))
+    };
+  }
+
+  function deriveTriartsFromRegions(data, nowStr) {
+    const regions = Array.isArray(data.regions) ? data.regions : [];
+    if (!regions.length) return false;
+
+    const targetRegion =
+      regions.find((r) => String(r.name || "").includes("트리아츠")) ||
+      regions.find((r) => String(r.name || "").includes("당동")) ||
+      null;
+
+    const stock = targetRegion && targetRegion.stock != null ? Number(targetRegion.stock) : null;
+    if (stock == null || Number.isNaN(stock) || stock <= 0) return false;
+
+    const triarts = data.triarts = data.triarts || {};
+    const trend = triarts.trend = triarts.trend || { labels: [], sale: [], rent: [], updatedAt: [] };
+    const labels = trend.labels = Array.isArray(trend.labels) ? trend.labels : [];
+    const sales = trend.sale = Array.isArray(trend.sale) ? trend.sale : [];
+    const rents = trend.rent = Array.isArray(trend.rent) ? trend.rent : [];
+    const updatedAtList = trend.updatedAt = Array.isArray(trend.updatedAt) ? trend.updatedAt : [];
+
+    const prevSale = Number(sales.at(-1) ?? 0);
+    const prevRent = Number(rents.at(-1) ?? 0);
+    const prevTotal = prevSale + prevRent;
+
+    let sale;
+    let rent;
+    if (prevTotal > 0) {
+      const rentRatio = prevRent / prevTotal;
+      rent = Math.round(stock * rentRatio);
+      sale = Math.max(0, stock - rent);
+    } else {
+      sale = Math.round(stock * 0.46);
+      rent = Math.max(0, stock - sale);
+    }
+
+    const label = `${nowStr.slice(0, 10)} (권역연동)`;
+    if (labels.length && (String(labels.at(-1)).includes("현재") || String(labels.at(-1)).includes("자동동기화") || String(labels.at(-1)).includes("권역연동"))) {
+      labels[labels.length - 1] = label;
+      sales[sales.length - 1] = sale;
+      rents[rents.length - 1] = rent;
+      updatedAtList[updatedAtList.length - 1] = nowStr;
+    } else {
+      labels.push(label);
+      sales.push(sale);
+      rents.push(rent);
+      updatedAtList.push(nowStr);
+    }
+
+    triarts.updatedAt = nowStr;
+    triarts.source = "권역별 임대현황(당동·트리아츠) 연동 자동산출";
+    data.kpi = data.kpi || {};
+    data.kpi.totalListings = stock;
+    return true;
+  }
+
+  function applyLiveTriartsFeed(data, payload, nowStr) {
+    if (!payload || typeof payload !== "object") return;
+    const triarts = data.triarts = data.triarts || {};
+    const trend = triarts.trend = triarts.trend || { labels: [], sale: [], rent: [], updatedAt: [] };
+    const sale = payload.sale != null ? Number(payload.sale) : (trend.sale?.at(-1) ?? 0);
+    const rent = payload.rent != null ? Number(payload.rent) : (trend.rent?.at(-1) ?? 0);
+    const label = `${nowStr.slice(0, 10)} (자동동기화)`;
+
+    if (trend.labels?.length && (trend.labels.at(-1).includes("현재") || trend.labels.at(-1).includes("자동동기화") || trend.labels.at(-1).includes("권역연동"))) {
+      trend.labels[trend.labels.length - 1] = label;
+      trend.sale[trend.sale.length - 1] = sale;
+      trend.rent[trend.rent.length - 1] = rent;
+      trend.updatedAt = trend.updatedAt || [];
+      trend.updatedAt[trend.updatedAt.length - 1] = nowStr;
+    } else {
+      trend.labels.push(label);
+      trend.sale.push(sale);
+      trend.rent.push(rent);
+      trend.updatedAt = trend.updatedAt || [];
+      trend.updatedAt.push(nowStr);
+    }
+    triarts.updatedAt = nowStr;
+    triarts.source = payload.source || "공개 JSON 피드 자동동기화";
+    if (payload.totalListings != null) {
+      data.kpi = data.kpi || {};
+      data.kpi.totalListings = Number(payload.totalListings);
+    }
+    if (Array.isArray(payload.regions) && payload.regions.length) {
+      data.regions = payload.regions.map((r) => ({ ...r, updatedAt: r.updatedAt || nowStr }));
+      data.regionsMeta = {
+        ...(data.regionsMeta || {}),
+        source: payload.regionsSource || payload.source || "공개 JSON 피드",
+        lastCheckedAt: nowStr
+      };
+    }
+  }
+
+  async function loadDashboard() {
+    const nowStr = nowKstStr();
+    const candidates = ["./data.json", "./data-v6.json", "./data-v5.json", "./data-v4.json"];
+    let data = null;
+    let lastErr = null;
+
+    for (const path of candidates) {
+      try {
+        const res = await fetch(`${path}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`${path} HTTP ${res.status}`);
+        data = await res.json();
+        break;
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+
+    if (!data) {
+      try {
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) data = JSON.parse(cached);
+      } catch (_) {}
+    }
+
+    if (!data) {
+      showScriptError(`데이터 파일을 불러오지 못했습니다: ${lastErr ? lastErr.message : "네트워크 오류"}`);
+      return;
+    }
+
+    // 페이지 리프레쉬 시 자동 동기화 시도 (1. 공개 JSON 피드, 2. 뉴스 RSS, 3. 기준금리)
+    const feedUrl = (new URLSearchParams(location.search).get("feed") || localStorage.getItem(LIVE_CONFIG_KEY) || "").trim();
+    if (feedUrl) {
+      try {
+        const r = await fetch(`${feedUrl}${feedUrl.includes("?") ? "&" : "?"}t=${Date.now()}`, { cache: "no-store" });
+        if (!r.ok) throw new Error(`피드 HTTP ${r.status}`);
+        const payload = await r.json();
+        applyLiveTriartsFeed(data, payload, nowStr);
+        data.updatedAt = nowStr;
+      } catch (e) {
+        showScriptError(`실시간 매물 피드 자동동기화 실패(기존 데이터 유지): ${e.message}`);
+      }
+    }
+
+    try {
+      const liveNews = await fetchLiveNewsRss(nowStr);
+      if (liveNews.length) {
+        data.news = liveNews;
+        data.newsMeta = {
+          source: "Google News RSS (리프레쉬 자동수집)",
+          updatedAt: nowStr,
+          count: liveNews.length
+        };
+        data.updatedAt = nowStr;
+      }
+    } catch (_) {}
+
+    try {
+      const rateSeries = await fetchPublicBokRate();
+      if (rateSeries.values.length) {
+        data.rates = data.rates || {};
+        data.rates.baseRate = rateSeries.values.at(-1);
+        data.rates.source = "한국은행 ECOS (자동조회)";
+        data.rates.updatedAt = nowStr;
+        data.rates.history = rateSeries;
+        data.rates.historyUpdatedAt = rateSeries.labels.map(() => nowStr);
+        data.kpi = data.kpi || {};
+        data.kpi.baseRate = rateSeries.values.at(-1);
+        data.updatedAt = nowStr;
+      }
+    } catch (_) {}
+
+    // 피드에서 sale/rent를 직접 주지 않았거나 피드가 없어도, 권역별 임대현황(당동·트리아츠) stock이 갱신되면 추이 마지막 포인트와 총 매물을 연동
+    const hasExplicitFeedTrend = Boolean(feedUrl);
+    if (!hasExplicitFeedTrend) {
+      deriveTriartsFromRegions(data, nowStr);
+    }
+
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (_) {}
+
+    currentData = data;
+    setText("updatedAt", `최근 업데이트: ${data.updatedAt || "-"}`);
+    setText("kpiListings", `${(data.kpi?.totalListings ?? 0).toLocaleString()}건`);
+    setText("kpiRent", `${data.kpi?.medianRent ?? 0}만원`);
+    setText("kpiBaseRate", `연 ${Number(data.kpi?.baseRate ?? 0).toFixed(2)}%`);
+    setText("kpiLoanRate", `연 ${Number(data.kpi?.avgLoanRate ?? 0).toFixed(2)}%`);
+    if (data.kpi?.avgLoanRate) {
+      document.getElementById("loanRate").value = data.kpi.avgLoanRate;
+    }
+    calcInterest();
+
+    const rMeta = data.regionsMeta || {};
+    setText("regionMeta", `${rMeta.source || "집계"} · 동기화: ${rMeta.lastCheckedAt || data.updatedAt || "-"}`);
+    document.getElementById("regionTableBody").innerHTML = (data.regions || []).map((r) => `
+      <tr>
+        <td>${r.name}</td>
+        <td>${r.pricePerPy}</td>
+        <td>${r.deposit}</td>
+        <td>${r.rent}</td>
+        <td>${r.stock}건</td>
+        <td>${r.note || ""}</td>
+        <td>${r.updatedAt || "-"}</td>
+      </tr>
+    `).join("");
+
+    const newsMeta = data.newsMeta || {};
+    setText("newsMetaBadge", `업데이트: ${newsMeta.updatedAt || data.updatedAt || "-"} · 출처: ${newsMeta.source || "RSS"}`);
+    allNews = data.news || [];
+    renderNews();
+    renderCharts(data);
+  }
+
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    const html = document.documentElement;
+    html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
+  });
+  document.getElementById("refreshBtn").addEventListener("click", loadDashboard);
+  ["loanPrincipal", "loanRate", "loanMonths"].forEach((id) => {
+    document.getElementById(id).addEventListener("input", calcInterest);
+  });
+  document.getElementById("newsTabs").addEventListener("click", (e) => {
+    const btn = e.target.closest(".tab");
+    if (!btn) return;
+    document.querySelectorAll("#newsTabs .tab").forEach((t) => t.classList.remove("active"));
+    btn.classList.add("active");
+    currentCat = btn.dataset.cat;
+    renderNews();
+  });
+
+  loadDashboard();
+})();
+</script>
 </body>
 </html>

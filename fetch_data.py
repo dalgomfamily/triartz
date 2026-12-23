@@ -60,9 +60,67 @@ def fetch_google_news_rss(query="지식산업센터", display=12):
             "summary": desc if desc else f"{source} 기사 보기",
             "source": source,
             "date": date_str,
+            "updatedAt": NOW_STR,
             "url": link
         })
     return results
+
+def sync_triarts_feed(data):
+    """
+    TRIARTS_FEED_URL이 설정된 경우에만 실시간 피드로 trend/totalListings를 갱신합니다.
+    미설정 시에는 data.json에 수동 집계된 trend, kpi.totalListings, regions, regionsMeta를 그대로 보존합니다.
+    """
+    feed_url = os.environ.get("TRIARTS_FEED_URL", "").strip()
+    triarts = data.setdefault("triarts", {})
+    trend = triarts.setdefault("trend", {"labels": [], "sale": [], "rent": [], "updatedAt": []})
+
+    if not feed_url:
+        triarts.setdefault("source", "네이버부동산·집사임당 주간/월간 수동 집계 (data.json 보존)")
+        return False
+
+    resp = requests.get(feed_url, timeout=15, headers={"User-Agent": "Mozilla/5.0"})
+    resp.raise_for_status()
+    payload = resp.json()
+
+    live_sale = payload.get("sale")
+    live_rent = payload.get("rent")
+    live_total = payload.get("totalListings")
+    source_label = payload.get("source", feed_url)
+
+    labels = list(trend.get("labels", []))
+    sale_vals = list(trend.get("sale", []))
+    rent_vals = list(trend.get("rent", []))
+    updated_list = list(trend.get("updatedAt", []))
+
+    current_label = f"{NOW.strftime('%Y-%m-%d')} (실시간)"
+    latest_sale = int(live_sale) if live_sale is not None else (sale_vals[-1] if sale_vals else 0)
+    latest_rent = int(live_rent) if live_rent is not None else (rent_vals[-1] if rent_vals else 0)
+
+    if labels and ("현재" in labels[-1] or "실시간" in labels[-1]):
+        labels[-1] = current_label
+        sale_vals[-1] = latest_sale
+        rent_vals[-1] = latest_rent
+        if updated_list:
+            updated_list[-1] = NOW_STR
+    else:
+        labels.append(current_label)
+        sale_vals.append(latest_sale)
+        rent_vals.append(latest_rent)
+        updated_list.append(NOW_STR)
+
+    while len(updated_list) < len(labels):
+        updated_list.insert(0, "스냅샷 기준")
+
+    trend["labels"] = labels
+    trend["sale"] = sale_vals
+    trend["rent"] = rent_vals
+    trend["updatedAt"] = updated_list
+
+    triarts["updatedAt"] = NOW_STR
+    triarts["source"] = source_label
+    if live_total is not None:
+        data.setdefault("kpi", {})["totalListings"] = int(live_total)
+    return True
 
 def ym_shift(dt, months_back):
     year = dt.year
@@ -103,27 +161,41 @@ def fetch_bok_base_rate_series(months_back=5):
 
 def main():
     data = load_existing()
-    data["updatedAt"] = NOW_STR
+    data.pop("strategies", None)
 
-    # 권역별 임대현황 동기화 (공개 리포트 기준값 유지 + 최신 갱신 메타데이터 기록)
     regions_meta = data.setdefault("regionsMeta", {})
     regions_meta.setdefault("source", "네이버부동산·집사임당 주간 집계 (2026-09-16 기준)")
     regions_meta.setdefault("areaBasis", "전용면적 기준 · 호가 중위값")
     regions_meta.setdefault("regionTotalListings", 1383)
-    regions_meta["lastCheckedAt"] = NOW_STR
-
-    # 각 권역 항목에 updatedAt이 없으면 동기화 시각 반영
     for r in data.get("regions", []):
-        r.setdefault("updatedAt", regions_meta.get("source", NOW_STR))
+        r.setdefault("updatedAt", regions_meta.get("source", "수동 집계"))
 
+    feed_updated = False
+    try:
+        feed_updated = sync_triarts_feed(data)
+        if feed_updated:
+            print("트리아츠 실시간 피드 동기화 완료")
+        else:
+            print("TRIARTS_FEED_URL 미설정: 수동 집계된 매물 추이·권역 데이터 보존")
+    except Exception as e:
+        print(f"트리아츠 실시간 피드 수집 실패(기존 수동 집계 보존): {e}")
+
+    news_updated = False
     try:
         news = fetch_google_news_rss("지식산업센터", display=12)
         if news:
             data["news"] = news
+            data["newsMeta"] = {
+                "source": "Google News RSS (지식산업센터)",
+                "updatedAt": NOW_STR,
+                "count": len(news),
+            }
+            news_updated = True
             print(f"구글 뉴스 RSS 수집 완료: {len(news)}건")
     except Exception as e:
         print(f"뉴스 수집 실패: {e}")
 
+    rate_updated = False
     try:
         rate_info = fetch_bok_base_rate_series(months_back=5)
         if rate_info:
@@ -137,12 +209,18 @@ def main():
             }
             rates["historyUpdatedAt"] = [NOW_STR for _ in rate_info["labels"]]
             data.setdefault("kpi", {})["baseRate"] = rate_info["latest"]
+            rate_updated = True
     except Exception as e:
         print(f"기준금리 수집 실패: {e}")
 
+    if feed_updated or news_updated or rate_updated:
+        data["updatedAt"] = NOW_STR
+    else:
+        data.setdefault("updatedAt", NOW_STR)
+
     with open(DATA_PATH, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
-    print(f"data.json 업데이트 완료 ({NOW_STR})")
+    print(f"data.json 저장 완료 (feed={feed_updated}, news={news_updated}, rate={rate_updated})")
 
 if __name__ == "__main__":
     main()
