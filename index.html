@@ -99,12 +99,44 @@
     background: var(--danger); color: #fff; font-size: 11px; font-weight: 700;
     padding: 2px 7px; border-radius: 6px; margin-right: 8px;
   }
+  #loadingBarWrap {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 10000;
+    background: var(--panel); border-bottom: 1px solid var(--line);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    padding: 8px 18px 10px;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  #loadingBarWrap.hide {
+    opacity: 0; pointer-events: none; transform: translateY(-100%);
+  }
+  .loading-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; margin-bottom: 6px; color: var(--text);
+  }
+  .loading-track {
+    width: 100%; height: 6px; border-radius: 999px;
+    background: var(--panel-2); overflow: hidden;
+  }
+  .loading-fill {
+    height: 100%; width: 0%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width 0.25s ease;
+  }
   @media (max-width: 900px) {
     .grid-4, .grid-2, .calc-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
+<div id="loadingBarWrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <div class="loading-head">
+    <span id="loadingText">대시보드 데이터를 불러오는 중...</span>
+    <span id="loadingPct" style="font-weight:700;">0%</span>
+  </div>
+  <div class="loading-track">
+    <div class="loading-fill" id="loadingFill"></div>
+  </div>
+</div>
 <div class="wrap">
   <header>
     <div>
@@ -320,6 +352,30 @@
   function setText(id, val) {
     const el = document.getElementById(id);
     if (el) el.textContent = val;
+  }
+
+  let hideProgressTimer = null;
+  function setProgress(pct, label) {
+    const wrap = document.getElementById("loadingBarWrap");
+    const fill = document.getElementById("loadingFill");
+    const txt = document.getElementById("loadingText");
+    const pctEl = document.getElementById("loadingPct");
+    if (!wrap || !fill) return;
+    if (hideProgressTimer) { clearTimeout(hideProgressTimer); hideProgressTimer = null; }
+    wrap.classList.remove("hide");
+    const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+    wrap.setAttribute("aria-valuenow", String(clamped));
+    fill.style.width = `${clamped}%`;
+    if (txt && label) txt.textContent = label;
+    if (pctEl) pctEl.textContent = `${clamped}%`;
+  }
+
+  function finishProgress(label = "로딩 완료") {
+    setProgress(100, label);
+    hideProgressTimer = setTimeout(() => {
+      const wrap = document.getElementById("loadingBarWrap");
+      if (wrap) wrap.classList.add("hide");
+    }, 350);
   }
 
   function isValidNewsUrl(rawUrl) {
@@ -858,6 +914,7 @@
   }
 
   async function loadDashboard() {
+    setProgress(10, "기본 데이터(data.json) 불러오는 중...");
     const nowStr = nowKstStr();
     const candidates = ["./data.json", "./data-v6.json", "./data-v5.json", "./data-v4.json"];
     let data = null;
@@ -882,10 +939,12 @@
     }
 
     if (!data) {
+      finishProgress("데이터 로딩 실패");
       showScriptError(`데이터 파일을 불러오지 못했습니다: ${lastErr ? lastErr.message : "네트워크 오류"}`);
       return;
     }
 
+    setProgress(30, "실시간 매물 피드 확인 중...");
     // 페이지 리프레쉬 시 자동 동기화 시도 (1. 공개 JSON 피드, 2. 뉴스 RSS, 3. 기준금리)
     const feedUrl = (new URLSearchParams(location.search).get("feed") || localStorage.getItem(LIVE_CONFIG_KEY) || "").trim();
     if (feedUrl) {
@@ -900,6 +959,7 @@
       }
     }
 
+    setProgress(55, "지식산업센터 뉴스 RSS 수집 중...");
     try {
       const liveNews = await fetchLiveNewsRss(nowStr);
       if (liveNews.length) {
@@ -913,6 +973,7 @@
       }
     } catch (_) {}
 
+    setProgress(78, "한국은행 기준금리(ECOS) 조회 중...");
     try {
       const rateSeries = await fetchPublicBokRate();
       if (rateSeries.values.length) {
@@ -946,9 +1007,11 @@
     setText("kpiLoanRate", `연 ${Number(data.kpi?.avgLoanRate ?? 0).toFixed(2)}%`);
     const newsMeta = data.newsMeta || {};
     setText("newsMetaBadge", `업데이트: ${newsMeta.updatedAt || data.updatedAt || "-"} · 출처: ${newsMeta.source || "RSS"}`);
+    setProgress(92, "차트 및 시그널 렌더링 중...");
     allNews = data.news || [];
     renderNews();
     renderCharts(data);
+    finishProgress("업데이트 완료");
   }
 
   document.getElementById("themeBtn").addEventListener("click", () => {
