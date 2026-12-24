@@ -256,20 +256,7 @@
     </div>
   </section>
 
-  <section class="card" style="margin-bottom:16px;">
-    <div class="card-head">
-      <h2 class="section-title">군포·안양 권역별 임대 현황</h2>
-      <span class="meta-badge" id="regionMeta">기준: 로딩 중...</span>
-    </div>
-    <div style="overflow-x:auto;">
-      <table>
-        <thead>
-          <tr><th>권역</th><th>평단가(만)</th><th>보증금</th><th>월세</th><th>매물 수</th><th>특징</th><th>기준/동기화</th></tr>
-        </thead>
-        <tbody id="regionTableBody"></tbody>
-      </table>
-    </div>
-  </section>
+
 
   <section class="card">
     <div class="card-head">
@@ -350,7 +337,11 @@
       list.innerHTML = `<div class="muted">해당 카테고리의 뉴스가 없습니다.</div>`;
       return;
     }
-    list.innerHTML = filtered.map((n) => `
+    list.innerHTML = filtered.map((n) => {
+      const rawUrl = String(n.url || "").trim();
+      const fallbackUrl = `https://news.google.com/search?q=${encodeURIComponent(n.title || "지식산업센터")}&hl=ko&gl=KR&ceid=KR:ko`;
+      const href = (rawUrl && rawUrl !== "#" && /^https?:\/\//i.test(rawUrl)) ? rawUrl : fallbackUrl;
+      return `
       <div class="news-item">
         <div class="news-meta">
           <span>[${n.category || "일반"}]</span>
@@ -359,11 +350,11 @@
           <span>업데이트: ${n.updatedAt || currentData?.newsMeta?.updatedAt || currentData?.updatedAt || "-"}</span>
         </div>
         <div class="news-title">
-          <a href="${n.url || "#"}" target="_blank" rel="noopener noreferrer">${n.title || ""}</a>
+          <a href="${href}" target="_blank" rel="noopener noreferrer">${n.title || ""}</a>
         </div>
         <div class="muted" style="margin-top:4px;">${n.summary || ""}</div>
-      </div>
-    `).join("");
+      </div>`;
+    }).join("");
   }
 
   function renderCharts(data) {
@@ -670,7 +661,12 @@
       const title = rawTitle.includes(" - " + source) ? rawTitle.rsplit ? rawTitle : rawTitle.split(" - " + source)[0].trim() : rawTitle.trim();
       const desc = stripHtml(item.querySelector("description")?.textContent || "");
       const pubDate = item.querySelector("pubDate")?.textContent || "";
-      const link = item.querySelector("link")?.textContent || "#";
+      const rawLink = (item.querySelector("link")?.textContent || "").trim();
+      const rawDescHtml = item.querySelector("description")?.textContent || "";
+      const hrefMatch = rawDescHtml.match(/href="(https?:\/\/[^"]+)"/i);
+      const link = (rawLink && rawLink !== "#")
+        ? rawLink
+        : (hrefMatch ? hrefMatch[1] : `https://news.google.com/search?q=${encodeURIComponent(title)}&hl=ko&gl=KR&ceid=KR:ko`);
       return {
         category: classifyNews(title, desc),
         title,
@@ -879,29 +875,7 @@
     }
     calcInterest();
 
-    const rMeta = data.regionsMeta || {};
-    const hasLiveRegionFeed = Boolean(feedUrl) || Boolean(rMeta.live);
-    if (!hasLiveRegionFeed) {
-      setText("regionMeta", "실시간 조회 미연동 · 스냅샷 숨김");
-      document.getElementById("regionTableBody").innerHTML = `
-        <tr><td colspan="7" class="muted" style="text-align:center; padding:18px;">
-          실시간 권역 임대 피드(?feed=URL)가 연결되지 않아 고정 스냅샷(2026-09-16) 데이터를 표시하지 않습니다.
-        </td></tr>
-      `;
-    } else {
-      setText("regionMeta", `${rMeta.source || "실시간 피드"} · 동기화: ${rMeta.lastCheckedAt || data.updatedAt || "-"}`);
-      document.getElementById("regionTableBody").innerHTML = (data.regions || []).map((r) => `
-        <tr>
-          <td>${r.name}</td>
-          <td>${r.pricePerPy}</td>
-          <td>${r.deposit}</td>
-          <td>${r.rent}</td>
-          <td>${r.stock}건</td>
-          <td>${r.note || ""}</td>
-          <td>${r.updatedAt || "-"}</td>
-        </tr>
-      `).join("");
-    }
+
 
     const newsMeta = data.newsMeta || {};
     setText("newsMetaBadge", `업데이트: ${newsMeta.updatedAt || data.updatedAt || "-"} · 출처: ${newsMeta.source || "RSS"}`);
