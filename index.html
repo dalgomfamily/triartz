@@ -297,12 +297,24 @@
     if (el) el.textContent = val;
   }
 
+  function isValidNewsUrl(rawUrl) {
+    const u = String(rawUrl || "").trim();
+    if (!/^https?:\/\//i.test(u)) return false;
+    if (/news\.google\.com\/rss/i.test(u) || /\/rss\/articles\//i.test(u) || /news\.google\.com\/store/i.test(u)) {
+      return false;
+    }
+    try {
+      const parsed = new URL(u);
+      return parsed.protocol === "https:" || parsed.protocol === "http:";
+    } catch (_) {
+      return false;
+    }
+  }
+
   function buildNewsUrl(n) {
     const titleText = String(n.title || "지식산업센터 뉴스").trim();
     const rawUrl = String(n.url || "").trim();
-    const isGoogleRss = /news\.google\.com\/rss/i.test(rawUrl) || /\/rss\/articles\//i.test(rawUrl);
-    const isValidDirect = /^https?:\/\//i.test(rawUrl) && !isGoogleRss && !/news\.google\.com\/store/i.test(rawUrl);
-    if (isValidDirect) return rawUrl;
+    if (isValidNewsUrl(rawUrl)) return rawUrl;
     return `https://search.naver.com/search.naver?where=news&query=${encodeURIComponent(titleText)}`;
   }
 
@@ -328,6 +340,7 @@
           <span>[${n.category || "일반"}]</span>
           <span>${n.source || ""}</span>
           <span>기사일: ${n.date || ""}</span>
+          <span>${isValidNewsUrl(n.url) ? "원문링크" : "뉴스검색연결"}</span>
           <span>업데이트: ${n.updatedAt || (currentData && (currentData.newsMeta?.updatedAt || currentData.updatedAt)) || "-"}</span>
         </div>
         <div class="news-title">
@@ -640,17 +653,19 @@
     return items.map((item) => {
       const rawTitle = item.querySelector("title")?.textContent || "";
       const source = item.querySelector("source")?.textContent || "구글 뉴스";
-      const title = rawTitle.includes(" - " + source) ? rawTitle.rsplit ? rawTitle : rawTitle.split(" - " + source)[0].trim() : rawTitle.trim();
+      const title = rawTitle.includes(" - " + source)
+        ? rawTitle.slice(0, rawTitle.lastIndexOf(" - " + source)).trim()
+        : rawTitle.trim();
       const desc = stripHtml(item.querySelector("description")?.textContent || "");
       const pubDate = item.querySelector("pubDate")?.textContent || "";
       const rawLink = (item.querySelector("link")?.textContent || "").trim();
       const rawDescHtml = item.querySelector("description")?.textContent || "";
       const hrefMatch = rawDescHtml.match(/href="(https?:\/\/[^"]+)"/i);
-      const isBrokenRss = !rawLink || rawLink === "#" || /news\.google\.com\/rss/i.test(rawLink) || /\/rss\/articles\//i.test(rawLink);
-      const link = !isBrokenRss
+      const candidateHref = hrefMatch ? hrefMatch[1] : "";
+      const link = isValidNewsUrl(rawLink)
         ? rawLink
-        : (hrefMatch && !/news\.google\.com/i.test(hrefMatch[1])
-            ? hrefMatch[1]
+        : (isValidNewsUrl(candidateHref)
+            ? candidateHref
             : `https://search.naver.com/search.naver?where=news&query=${encodeURIComponent(title)}`);
       return {
         category: classifyNews(title, desc),
@@ -882,7 +897,7 @@ document.getElementById("newsTabs").addEventListener("click", (e) => {
     const title = a.dataset.title || a.textContent || "지식산업센터";
     const naverUrl = `https://search.naver.com/search.naver?where=news&query=${encodeURIComponent(title)}`;
     const href = (a.getAttribute("href") || "").trim();
-    if (!href || href === "#" || /news\.google\.com\/rss/i.test(href) || /\/rss\/articles\//i.test(href)) {
+    if (!isValidNewsUrl(href)) {
       e.preventDefault();
       window.open(naverUrl, "_blank", "noopener,noreferrer");
     }
