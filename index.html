@@ -297,15 +297,6 @@
     if (el) el.textContent = val;
   }
 
-  function calcInterest() {
-    const p = Number(document.getElementById("loanPrincipal").value) || 0;
-    const r = Number(document.getElementById("loanRate").value) || 0;
-    const yearly = p * (r / 100);
-    const monthly = yearly / 12;
-    setText("monthlyInterest", `${Math.round(monthly).toLocaleString()}만원`);
-    setText("yearlyInterest", `${Math.round(yearly).toLocaleString()}만원`);
-  }
-
   function buildNewsUrl(n) {
     const titleText = String(n.title || "지식산업센터 뉴스").trim();
     const rawUrl = String(n.url || "").trim();
@@ -864,11 +855,6 @@
     setText("kpiRent", `${rentMin.toLocaleString()} ~ ${rentMax.toLocaleString()}만원`);
     setText("kpiBaseRate", `연 ${Number(data.kpi?.baseRate ?? 0).toFixed(2)}%`);
     setText("kpiLoanRate", `연 ${Number(data.kpi?.avgLoanRate ?? 0).toFixed(2)}%`);
-    if (data.kpi?.avgLoanRate) {
-      document.getElementById("loanRate").value = data.kpi.avgLoanRate;
-    }
-    
-
     const newsMeta = data.newsMeta || {};
     setText("newsMetaBadge", `업데이트: ${newsMeta.updatedAt || data.updatedAt || "-"} · 출처: ${newsMeta.source || "RSS"}`);
     allNews = data.news || [];
