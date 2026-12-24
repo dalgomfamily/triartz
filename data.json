@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23 16:46 KST",
+  "updatedAt": "2026-12-24 14:05 KST",
   "kpi": {
     "totalListings": 362,
     "medianRent": 190,
@@ -37,25 +37,30 @@
     "baseRate": 3.25,
     "avgLoanRate": 4.48,
     "source": "한국은행 ECOS",
-    "updatedAt": "2026-12-23 16:46 KST",
+    "updatedAt": "2026-12-24 14:05 KST",
     "history": {
       "labels": [
-        "2025.Q3",
-        "2025.Q4",
-        "2026.Q1",
-        "2026.Q2",
-        "2026.Q3",
-        "현재"
+        "202607",
+        "202608",
+        "202609",
+        "202610",
+        "202611"
       ],
       "values": [
         2.75,
-        2.75,
         3.0,
         3.0,
-        3.25,
+        3.0,
         3.25
       ]
-    }
+    },
+    "historyUpdatedAt": [
+      "2026-12-24 14:05 KST",
+      "2026-12-24 14:05 KST",
+      "2026-12-24 14:05 KST",
+      "2026-12-24 14:05 KST",
+      "2026-12-24 14:05 KST"
+    ]
   },
   "regionsMeta": {
     "source": "네이버부동산·집사임당 주간 집계 (2026-09-16 기준)",
@@ -113,36 +118,117 @@
   ],
   "newsMeta": {
     "source": "Google News RSS (지식산업센터)",
-    "updatedAt": "2026-12-23 16:46 KST",
-    "count": 3
+    "updatedAt": "2026-12-24 14:05 KST",
+    "count": 12
   },
   "news": [
     {
+      "category": "시장·공실동향",
+      "title": "공공임대형 지식산업센터 건립 순항…운영 조례안 입법예고",
+      "summary": "공공임대형 지식산업센터 건립 순항…운영 조례안 입법예고&nbsp;&nbsp;보은사람들",
+      "source": "보은사람들",
+      "date": "Thu, 24 Dec 2026",
+      "updatedAt": "2026-12-24 14:05 KST",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTFBDM2JfbFZKd3FvV3ZNZGNod3ZRdUNSOXlXR3BsQnJvVW5sVUNzdkJveS1rRDlMbnJDZUlRSlBob0FXMjRtenZXUnJUMFF2R2VkbjAzSWRGdEhGRGdEZE1ldjlsUEltVU9yaTd0bV9n?oc=5"
+    },
+    {
       "category": "정책·제도개선",
-      "title": "정부, 공실률 높은 지식산업센터 용도전환 등 구조적 제도개선 착수",
-      "summary": "수도권 및 지방 지식산업센터 공실 해소와 자생력 강화를 위한 업종 완화 및 용도전환 방안이 논의되고 있습니다.",
-      "source": "연합인포맥스",
-      "date": "2026-09",
-      "updatedAt": "2026-12-23 16:46 KST",
-      "url": "#"
+      "title": "산업단지 내 지식산업센터 입주 규제 완화 추진…제조·서비스 융복합 촉진",
+      "summary": "산업단지 내 지식산업센터 입주 규제 완화 추진…제조·서비스 융복합 촉진&nbsp;&nbsp;에너지데일리",
+      "source": "에너지데일리",
+      "date": "Mon, 21 Dec 2026",
+      "updatedAt": "2026-12-24 14:05 KST",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE1IeDFaTHFLSnltQ1gzU3AzbW8wRXFzelNydmNKZHhVbEFtb2dILUgtQjdELWUyOFhiTTRvZDdtS2NNcEFLeTBOR2tmbmsxSUdINzhwMFZuYmZsdzg1MzNlWENLVlUxWmJGajFPQlpHSllQUQ?oc=5"
     },
     {
       "category": "시장·공실동향",
-      "title": "한국지식산업센터연합회 '2026 송년의 밤'… 공실 해소 방안 모색",
-      "summary": "업계 관계자들이 모여 2027년 시장 전망과 임대 활성화 대책을 공유했습니다.",
-      "source": "업계뉴스",
-      "date": "2026-12",
-      "updatedAt": "2026-12-23 16:46 KST",
-      "url": "#"
+      "title": "제주지식산업센터, 내년 34개사·200명 규모 전략산업 거점 도약",
+      "summary": "제주지식산업센터, 내년 34개사·200명 규모 전략산업 거점 도약&nbsp;&nbsp;제주환경일보",
+      "source": "제주환경일보",
+      "date": "Tue, 22 Dec 2026",
+      "updatedAt": "2026-12-24 14:05 KST",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5PdGtRQ2ZsSVhiZnlPbWM3cjhzQ3NfdWN4XzFGWjhEZW0xWTVrYkluejR6bnZDaTRBZkNYZDQ2Zi11TEo0Qk9XWlR1b24yRlJOWldXazNWMlgtaTVHLVZHMnJVSXV6RU9O?oc=5"
     },
     {
-      "category": "트리아츠·지역",
-      "title": "지자체별 지식산업센터 입주 업종 확대 방침 발표",
-      "summary": "비제조 신산업 및 콘텐츠 기업의 입주를 허용해 군포·안양 권역 공실률 완화에 기여할 것으로 기대됩니다.",
-      "source": "지역경제",
-      "date": "2026-12",
-      "updatedAt": "2026-12-23 16:46 KST",
-      "url": "#"
+      "category": "시장·공실동향",
+      "title": "은퇴자도 지식산업센터 투자 된서리 … 경매서도 찬바람",
+      "summary": "은퇴자도 지식산업센터 투자 된서리 … 경매서도 찬바람&nbsp;&nbsp;매일경제",
+      "source": "매일경제",
+      "date": "Sun, 20 Dec 2026",
+      "updatedAt": "2026-12-24 14:05 KST",
+      "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE9rY3NzeEtiTnRCRy03WnJ4czRlYzlFbExxUHQwZTBiYk51RG5vaVJyN2pCLXJYLUFWX0tVblE1UXdFNlVqUlZ3SzB6SWpOaFpOX0IwcDNvVF8?oc=5"
+    },
+    {
+      "category": "시장·공실동향",
+      "title": "지식산업센터 거래도 ‘뚝’…활성화 방안은?",
+      "summary": "지식산업센터 거래도 ‘뚝’…활성화 방안은?&nbsp;&nbsp;KBS 뉴스",
+      "source": "KBS 뉴스",
+      "date": "Sat, 12 Dec 2026",
+      "updatedAt": "2026-12-24 14:05 KST",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9QM1A1MTdMcjRVVzR0dVdEaFloOVJTLWEtV2RRUEN6R0g5S2d0UWRaUVM4dkJOOFluNDJHZ09vZklHZ3J4dUhDTVppZ0FkTjVMRnNZOEhSOWxsaEU?oc=5"
+    },
+    {
+      "category": "시장·공실동향",
+      "title": "공실률 43.5%까지 치솟은 지식산업센터… 공공임대·오피스텔로 돌린다",
+      "summary": "공실률 43.5%까지 치솟은 지식산업센터… 공공임대·오피스텔로 돌린다&nbsp;&nbsp;네이버페이 머니스토리",
+      "source": "네이버페이 머니스토리",
+      "date": "Mon, 28 Sep 2026",
+      "updatedAt": "2026-12-24 14:05 KST",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE80aV83OVhyMEx2VTl2b0tTTHdVVWI5YzZON0dWdGZQTHhqWm51OW5JczdYTTNudjdlS1Q0MnY2UVVLYVlNN1k4aDZZeEpvby1meldJdVRpbTIzYTg?oc=5"
+    },
+    {
+      "category": "시장·공실동향",
+      "title": "보은군, 공공임대형 지식산업센터 운영 조례안 입법예고",
+      "summary": "보은군, 공공임대형 지식산업센터 운영 조례안 입법예고&nbsp;&nbsp;경충일보",
+      "source": "경충일보",
+      "date": "Sat, 19 Dec 2026",
+      "updatedAt": "2026-12-24 14:05 KST",
+      "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBPcENpYXd6c0I2bWZyc1Y4U1hSZmpBR0NqUXNTMmQ5eGJuYzB0ZzJhZVV4S2szTUNocW1GQkNpR0kwYU9acE45MVhRR3p4OHVTakNKcjVTaEU?oc=5"
+    },
+    {
+      "category": "시장·공실동향",
+      "title": "[올앳부동산]알짜라더니 공실률 43% 지식산업센터, 오피스텔로 바꾸면 팔릴까…전문가들이 말리는 이유",
+      "summary": "[올앳부동산]알짜라더니 공실률 43% 지식산업센터, 오피스텔로 바꾸면 팔릴까…전문가들이 말리는 이유&nbsp;&nbsp;경향신문",
+      "source": "경향신문",
+      "date": "Mon, 21 Sep 2026",
+      "updatedAt": "2026-12-24 14:05 KST",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1qNlNtcnpnWl9VanMtMkdBX3JoWVQxOWtSVUUzdVRwV0N2cUQydE9GZnpnY0ltNWNDWWpfRDZjWk9FX082X1d3OTN6SEMyQndFNVd0bnhjQy1aQdIBX0FVX3lxTFBtQTk4QXJhTldNZmdBMDRSNnE0b2hDcHRhOTZDOGFQSlNXSXRaSndBNWp6YWVFS1hVd0c1Q2JzZDdlWldONGtqVVFtZ1pZa2pJejBLYVdLT3gzeWZKUjlZ?oc=5"
+    },
+    {
+      "category": "시장·공실동향",
+      "title": "지식산업센터 매매위축세 지속",
+      "summary": "지식산업센터 매매위축세 지속&nbsp;&nbsp;대한경제",
+      "source": "대한경제",
+      "date": "Tue, 08 Dec 2026",
+      "updatedAt": "2026-12-24 14:05 KST",
+      "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTFBsbDlMbnRpUkFGSWoyRWhJalR3ZS02Z1JVZ1h3VGZxUHV3OXlDZ2hUbWg4NnlXWWdfQTI5QzB1SF9zVDltdWhxSUhKVm9HMDFnUDhBWmpxbVAwaHVXQU5jeWEteG1tMlpxVjZ3V1RWM3FFWEE?oc=5"
+    },
+    {
+      "category": "시장·공실동향",
+      "title": "3분기 지식산업센터 거래량 35% 감소… 서울은 1년 새 반토막",
+      "summary": "3분기 지식산업센터 거래량 35% 감소… 서울은 1년 새 반토막&nbsp;&nbsp;Chosunbiz",
+      "source": "Chosunbiz",
+      "date": "Tue, 08 Dec 2026",
+      "updatedAt": "2026-12-24 14:05 KST",
+      "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQSFgtZjJYQmw4a3A1OE45TmtWUVNyQlRyd255TXZ1clMwWmc2MzVUbHRUdVRmWkdVdldFb2NDa29hMVR2TXZXeU1RNGhNVEpPOFIxRmVTSl9iNFd1ajl0MmRCOWd1cXRHN3JpQkZQcTNUNzJOY2V3OHB0M2tES2xnY2pBTnZyUDRRR2lHOG0yb1NyRFhzUmRkctIBrAFBVV95cUxOZVMxZkpfWU9CdHhfRHphMzNWT01ocHNUSXVXNnAyankzaFNFZlVuYmdHMThMWmF2R3BzWnBSZnQxZkxnQ2xxM09UQTNKV1BCdWlQTFJ1NGZqVFZCd2JYT0tpYnF5M1IxdFBEMk9VbnJQQ3BMalpGdW1MTV9xLWJQNmZEcEZZUGxZSDBwVmlrcVFfUnlJSWphN25sTWNvdHY0dmtGQU80OHhIQzEx?oc=5"
+    },
+    {
+      "category": "시장·공실동향",
+      "title": "부산지식산업센터 에코델타점 입주기업 모집",
+      "summary": "부산지식산업센터 에코델타점 입주기업 모집&nbsp;&nbsp;연합뉴스",
+      "source": "연합뉴스",
+      "date": "Fri, 04 Dec 2026",
+      "updatedAt": "2026-12-24 14:05 KST",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBBYlZ1Ri1idGFjXzFaV29OdFl1ZDZ2UDFhd2QzUzJFNEFObWZ6VUdWWEdudXlLci1DM2JuLUd3Z0NNQkE2a0FoRjhNTkFkN0RhaTFkcFdkZzhaNzjSAWBBVV95cUxPT1NvQzZCVnlIWGs4SEZvZHdkclhfZjlqNllNaF9jczd5MmpVVGRySWpvT042MHFyRmF0WnVMQ3BNdFExcVBraER6UFpUcTJrTE5xRV85Y3lvZWtzMnBvQk4?oc=5"
+    },
+    {
+      "category": "시장·공실동향",
+      "title": "[지식산업센터 돋보기] 마곡 더그리드, 공실 경쟁에 쌓인 이자…분양가 딜레마",
+      "summary": "[지식산업센터 돋보기] 마곡 더그리드, 공실 경쟁에 쌓인 이자…분양가 딜레마&nbsp;&nbsp;딜사이트",
+      "source": "딜사이트",
+      "date": "Wed, 09 Dec 2026",
+      "updatedAt": "2026-12-24 14:05 KST",
+      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9OZm94Vk1EOG96eVgzVEZDcVlxZE9qOXpsTWVOaGlGS3M1U3JIRzUyNVdpLWxLbnJYMHh5UVhfNklEVk01SE80WEZIQllMejA?oc=5"
     }
   ]
 }
