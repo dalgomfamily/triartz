@@ -99,6 +99,13 @@
     background: var(--danger); color: #fff; font-size: 11px; font-weight: 700;
     padding: 2px 7px; border-radius: 6px; margin-right: 8px;
   }
+  .sent-badge {
+    display: inline-block; padding: 1px 7px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; border: 1px solid var(--line);
+  }
+  .sent-pos { color: #22c55e; background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.35); }
+  .sent-neg { color: #ef4444; background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.35); }
+  .sent-neu { color: var(--muted); background: var(--panel-2); }
   #loadingBarWrap {
     position: fixed; top: 0; left: 0; right: 0; z-index: 10000;
     background: var(--panel); border-bottom: 1px solid var(--line);
@@ -308,6 +315,12 @@
       <button type="button" class="tab" data-cat="시장·공실동향">시장·공실동향</button>
       <button type="button" class="tab" data-cat="트리아츠·지역">트리아츠·지역</button>
     </div>
+    <div class="tabs" id="sentimentTabs" style="margin-top:-4px;">
+      <button type="button" class="tab active" data-sent="전체">감성: 전체</button>
+      <button type="button" class="tab" data-sent="긍정">긍정</button>
+      <button type="button" class="tab" data-sent="부정">부정</button>
+      <button type="button" class="tab" data-sent="중립">중립</button>
+    </div>
     <div id="newsList"></div>
   </section>
 </div>
@@ -347,7 +360,26 @@
   let trendChart, peerTrendChart, regionAllChart, regionStockChart, regionRentChart, rateChart;
   let allNews = [];
   let currentCat = "전체";
+  let currentSent = "전체";
   let currentData = null;
+
+  function classifySentiment(title, desc) {
+    const text = `${title || ""} ${desc || ""}`;
+    const posWords = [
+      "완화", "인하", "하락", "회복", "개선", "호재", "증가", "유치",
+      "용도변경", "용도전환", "세제", "지원", "규제완화", "거래량 증가", "분양완료", "활성화"
+    ];
+    const negWords = [
+      "공실", "미분양", "적체", "급락", "하락세", "연체", "경매", "인상",
+      "규제", "위축", "침체", "부실", "손실", "매물증가", "거래절벽", "난항"
+    ];
+    let score = 0;
+    posWords.forEach((w) => { if (text.includes(w)) score += 1; });
+    negWords.forEach((w) => { if (text.includes(w)) score -= 1; });
+    if (score >= 1) return "긍정";
+    if (score <= -1) return "부정";
+    return "중립";
+  }
 
   function setText(id, val) {
     const el = document.getElementById(id);
@@ -399,23 +431,46 @@
 
   function renderNews() {
     const list = document.getElementById("newsList");
-    const filtered = currentCat === "전체"
-      ? allNews
+    const enriched = allNews.map((n) => ({
+      ...n,
+      sentiment: n.sentiment || classifySentiment(n.title, n.summary)
+    }));
+    const catFiltered = currentCat === "전체"
+      ? enriched
       : currentCat === "트리아츠"
-        ? allNews.filter((n) => `${n.category || ""} ${n.title || ""} ${n.summary || ""}`.includes("트리아츠"))
-        : allNews.filter((n) => n.category === currentCat);
+        ? enriched.filter((n) => `${n.category || ""} ${n.title || ""} ${n.summary || ""}`.includes("트리아츠"))
+        : enriched.filter((n) => n.category === currentCat);
+
+    const posCount = catFiltered.filter((n) => n.sentiment === "긍정").length;
+    const negCount = catFiltered.filter((n) => n.sentiment === "부정").length;
+    const neuCount = catFiltered.filter((n) => n.sentiment === "중립").length;
+
+    const sentTabs = document.querySelectorAll("#sentimentTabs .tab");
+    sentTabs.forEach((btn) => {
+      const s = btn.dataset.sent;
+      if (s === "전체") btn.textContent = `감성: 전체 (${catFiltered.length})`;
+      else if (s === "긍정") btn.textContent = `긍정 (${posCount})`;
+      else if (s === "부정") btn.textContent = `부정 (${negCount})`;
+      else if (s === "중립") btn.textContent = `중립 (${neuCount})`;
+    });
+
+    const filtered = currentSent === "전체"
+      ? catFiltered
+      : catFiltered.filter((n) => n.sentiment === currentSent);
 
     if (!filtered.length) {
-      list.innerHTML = `<div class="muted">해당 카테고리의 뉴스가 없습니다.</div>`;
+      list.innerHTML = `<div class="muted">해당 조건의 뉴스가 없습니다.</div>`;
       return;
     }
     list.innerHTML = filtered.map((n) => {
       const titleText = String(n.title || "지식산업센터 뉴스").trim();
       const safeTitleAttr = titleText.replace(/"/g, "&quot;");
       const href = buildNewsUrl(n).replace(/"/g, "&quot;");
+      const sentCls = n.sentiment === "긍정" ? "sent-pos" : (n.sentiment === "부정" ? "sent-neg" : "sent-neu");
       return `
       <div class="news-item">
         <div class="news-meta">
+          <span class="sent-badge ${sentCls}">${n.sentiment}</span>
           <span>[${n.category || "일반"}]</span>
           <span>${n.source || ""}</span>
           <span>기사일: ${n.date || ""}</span>
@@ -1025,6 +1080,14 @@ document.getElementById("newsTabs").addEventListener("click", (e) => {
     document.querySelectorAll("#newsTabs .tab").forEach((t) => t.classList.remove("active"));
     btn.classList.add("active");
     currentCat = btn.dataset.cat;
+    renderNews();
+  });
+  document.getElementById("sentimentTabs").addEventListener("click", (e) => {
+    const btn = e.target.closest(".tab");
+    if (!btn) return;
+    document.querySelectorAll("#sentimentTabs .tab").forEach((t) => t.classList.remove("active"));
+    btn.classList.add("active");
+    currentSent = btn.dataset.sent;
     renderNews();
   });
 
