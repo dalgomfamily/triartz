@@ -198,15 +198,40 @@
     </div>
   </section>
 
-  <section class="grid-2" style="grid-template-columns: minmax(0, 1fr);">
-    <div class="card">
+  <section class="grid-2" style="align-items:stretch;">
+    <div class="card" style="display:flex; flex-direction:column;">
       <div class="card-head">
         <h2 class="section-title">권역별 유사 평형대 월세 비교</h2>
         <span class="meta-badge" id="regionRentDepBadge">유사평형 월세·보증금</span>
       </div>
       <div class="muted" style="margin-bottom:8px;">월세 막대만 표시 · 툴팁/라벨에 보증금(천만원) 정보 포함</div>
-      <div style="height: 220px; position: relative;">
+      <div style="flex:1; min-height:220px; position: relative;">
         <canvas id="regionRentChart"></canvas>
+      </div>
+    </div>
+    <div class="card" style="display:flex; flex-direction:column;">
+      <div class="card-head">
+        <h2 class="section-title">매각 타이밍 시그널</h2>
+        <span class="meta-badge" id="sellSignalBadge">분석 대기</span>
+      </div>
+      <div class="muted" style="margin-bottom:10px;">공실(임대계약 없음) 기준 · 매물 적체·금리·임대수익률 지표 종합</div>
+      <div id="sellSignalBox" style="display:grid; gap:10px; flex:1; align-content:start;">
+        <div class="calc-box">
+          <div class="kpi-label">공급 압력 (유사 평형 매물)</div>
+          <div id="sigSupply" style="font-size:15px; font-weight:700; margin-top:4px;">계산 중...</div>
+        </div>
+        <div class="calc-box">
+          <div class="kpi-label">금리 방향성 (기준·대출금리)</div>
+          <div id="sigRate" style="font-size:15px; font-weight:700; margin-top:4px;">계산 중...</div>
+        </div>
+        <div class="calc-box">
+          <div class="kpi-label">권역 대비 임대료 위치</div>
+          <div id="sigRentPos" style="font-size:15px; font-weight:700; margin-top:4px;">계산 중...</div>
+        </div>
+        <div class="calc-box" style="border:1px solid var(--line);">
+          <div class="kpi-label">종합 시그널</div>
+          <div id="sigSummary" style="font-size:14px; font-weight:600; margin-top:4px;">데이터 로딩 후 표시됩니다.</div>
+        </div>
       </div>
     </div>
   </section>
@@ -300,9 +325,7 @@
   function isValidNewsUrl(rawUrl) {
     const u = String(rawUrl || "").trim();
     if (!/^https?:\/\//i.test(u)) return false;
-    if (/news\.google\.com\/rss/i.test(u) || /\/rss\/articles\//i.test(u) || /news\.google\.com\/store/i.test(u)) {
-      return false;
-    }
+    if (/news\.google\.com\/store/i.test(u)) return false;
     try {
       const parsed = new URL(u);
       return parsed.protocol === "https:" || parsed.protocol === "http:";
@@ -619,6 +642,57 @@
       },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
     });
+
+    // 매각 타이밍 시그널 카드 업데이트
+    const prevPeer = peerTotals.length >= 2 ? peerTotals[peerTotals.length - 2] : latestPeerTotal;
+    const peerDiff = latestPeerTotal - prevPeer;
+    let supplyText = `변동 없음 (${latestPeerTotal}건)`;
+    let supplyScore = 0;
+    if (peerDiff < 0) {
+      supplyText = `매물 감소 (${peerDiff}건 · 적체 완화)`;
+      supplyScore = 1;
+    } else if (peerDiff > 0) {
+      supplyText = `매물 증가 (+${peerDiff}건 · 경쟁 심화)`;
+      supplyScore = -1;
+    }
+    setText("sigSupply", supplyText);
+
+    const lastRate = hVals.length ? Number(hVals[hVals.length - 1]) : Number(data.kpi?.baseRate ?? 0);
+    const prevRate = hVals.length >= 2 ? Number(hVals[hVals.length - 2]) : lastRate;
+    const rateDiff = Number((lastRate - prevRate).toFixed(2));
+    let rateText = `보합 (기준 ${lastRate.toFixed(2)}%)`;
+    let rateScore = 0;
+    if (rateDiff < 0) {
+      rateText = `하향 (${rateDiff}%p · 매수심리 긍정)`;
+      rateScore = 1;
+    } else if (rateDiff > 0) {
+      rateText = `상승 (+${rateDiff}%p · 매수부담 확대)`;
+      rateScore = -1;
+    }
+    setText("sigRate", rateText);
+
+    const triartsIdx = regions.findIndex((r) => String(r.name || "").includes("트리아츠") || String(r.name || "").includes("당동"));
+    const triartsRent = triartsIdx >= 0 ? rPeerRentVals[triartsIdx] : avgPeerRent;
+    const rentGap = triartsRent - avgPeerRent;
+    let rentPosText = `평균 수준 (${triartsRent}만 vs 평균 ${avgPeerRent}만)`;
+    if (rentGap > 0) {
+      rentPosText = `권역 평균 상회 (+${rentGap}만 · 수익률 유리)`;
+    } else if (rentGap < 0) {
+      rentPosText = `권역 평균 하회 (${rentGap}만 · 실입주 소구)`;
+    }
+    setText("sigRentPos", rentPosText);
+
+    const totalScore = supplyScore + rateScore;
+    if (totalScore >= 1) {
+      setText("sellSignalBadge", "매도 우호");
+      setText("sigSummary", "공급·금리 여건이 우호적입니다. 실입주 매수자 대상 호가 테스트에 적합한 구간입니다.");
+    } else if (totalScore <= -1) {
+      setText("sellSignalBadge", "보수적 접근");
+      setText("sigSummary", "매물 적체 또는 금리 부담이 있어 가격 조정 여지 또는 임대 병행(투트랙) 검토가 유리합니다.");
+    } else {
+      setText("sellSignalBadge", "중립 · 관망");
+      setText("sigSummary", "지표가 혼조세입니다. 공실 유지비(이자·관리비)와 실입주 호가 반응을 4~6주간 점검하세요.");
+    }
   }
 
   const LIVE_CONFIG_KEY = "triarts_live_feed_url";
