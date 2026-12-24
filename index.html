@@ -211,47 +211,28 @@
     </div>
   </section>
 
-  <section class="grid-2">
-    <div class="card">
+  <section class="grid-2" style="align-items:stretch;">
+    <div class="card" style="display:flex; flex-direction:column;">
       <div class="card-head">
         <h2 class="section-title">한국은행 기준금리 추이</h2>
         <span class="meta-badge" id="rateMeta">갱신: 로딩 중...</span>
       </div>
-      <canvas id="rateChart" height="160"></canvas>
-      <div style="margin-top:10px; overflow-x:auto;">
+      <div style="flex:1; min-height:280px; position:relative;">
+        <canvas id="rateChart"></canvas>
+      </div>
+    </div>
+    <div class="card" style="display:flex; flex-direction:column;">
+      <div class="card-head">
+        <h2 class="section-title">한국은행 기준금리 테이블</h2>
+        <span class="meta-badge" id="rateTableBadge">월별 추이</span>
+      </div>
+      <div style="flex:1; min-height:280px; overflow:auto;">
         <table>
           <thead>
             <tr><th>기준 시점</th><th>기준금리</th><th>전회 대비</th><th>업데이트 정보</th></tr>
           </thead>
           <tbody id="rateTableBody"></tbody>
         </table>
-      </div>
-    </div>
-    <div class="card">
-      <h2 class="section-title" style="margin-bottom:10px;">대출 이자 계산기</h2>
-      <div class="calc-grid">
-        <div>
-          <label class="muted" for="loanPrincipal">대출 원금 (만원)</label>
-          <input id="loanPrincipal" type="number" value="30000" step="500" />
-        </div>
-        <div>
-          <label class="muted" for="loanRate">연 금리 (%)</label>
-          <input id="loanRate" type="number" value="4.48" step="0.05" />
-        </div>
-        <div>
-          <label class="muted" for="loanMonths">상환 기간 (개월, 참고)</label>
-          <input id="loanMonths" type="number" value="360" step="12" />
-        </div>
-      </div>
-      <div class="calc-out">
-        <div class="calc-box">
-          <div class="muted">월 예상 이자</div>
-          <div class="kpi-val" id="monthlyInterest">-</div>
-        </div>
-        <div class="calc-box">
-          <div class="muted">연 예상 이자</div>
-          <div class="kpi-val" id="yearlyInterest">-</div>
-        </div>
       </div>
     </div>
   </section>
@@ -325,6 +306,15 @@
     setText("yearlyInterest", `${Math.round(yearly).toLocaleString()}만원`);
   }
 
+  function buildNewsUrl(n) {
+    const titleText = String(n.title || "지식산업센터 뉴스").trim();
+    const rawUrl = String(n.url || "").trim();
+    const isGoogleRss = /news\.google\.com\/rss/i.test(rawUrl) || /\/rss\/articles\//i.test(rawUrl);
+    const isValidDirect = /^https?:\/\//i.test(rawUrl) && !isGoogleRss && !/news\.google\.com\/store/i.test(rawUrl);
+    if (isValidDirect) return rawUrl;
+    return `https://search.naver.com/search.naver?where=news&query=${encodeURIComponent(titleText)}`;
+  }
+
   function renderNews() {
     const list = document.getElementById("newsList");
     const filtered = currentCat === "전체"
@@ -340,10 +330,7 @@
     list.innerHTML = filtered.map((n) => {
       const titleText = String(n.title || "지식산업센터 뉴스").trim();
       const safeTitleAttr = titleText.replace(/"/g, "&quot;");
-      const rawUrl = String(n.url || "").trim();
-      const googleSearchUrl = `https://news.google.com/search?q=${encodeURIComponent(titleText)}&hl=ko&gl=KR&ceid=KR:ko`;
-      const isValidExternal = /^https?:\/\//i.test(rawUrl) && !rawUrl.includes("/rss/");
-      const href = (isValidExternal ? rawUrl : googleSearchUrl).replace(/"/g, "&quot;");
+      const href = buildNewsUrl(n).replace(/"/g, "&quot;");
       return `
       <div class="news-item">
         <div class="news-meta">
@@ -609,6 +596,7 @@
     const hUpd = hist.updatedAt || [];
     const rateUpd = data.rates?.updatedAt || data.updatedAt || "-";
     setText("rateMeta", `갱신: ${rateUpd} · 출처: ${data.rates?.source || "ECOS"}`);
+    setText("rateTableBadge", `${hLabels.length}개월 기준 · ${rateUpd}`);
 
     document.getElementById("rateTableBody").innerHTML = hLabels.map((lbl, i) => {
       const val = Number(hVals[i] ?? 0);
@@ -625,7 +613,7 @@
         labels: hLabels,
         datasets: [{ label: "기준금리(%)", data: hVals, borderColor: "#f59e0b", tension: 0.25 }]
       },
-      options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
     });
   }
 
@@ -667,9 +655,12 @@
       const rawLink = (item.querySelector("link")?.textContent || "").trim();
       const rawDescHtml = item.querySelector("description")?.textContent || "";
       const hrefMatch = rawDescHtml.match(/href="(https?:\/\/[^"]+)"/i);
-      const link = (rawLink && rawLink !== "#" && !rawLink.includes("/rss/"))
+      const isBrokenRss = !rawLink || rawLink === "#" || /news\.google\.com\/rss/i.test(rawLink) || /\/rss\/articles\//i.test(rawLink);
+      const link = !isBrokenRss
         ? rawLink
-        : (hrefMatch ? hrefMatch[1] : `https://news.google.com/search?q=${encodeURIComponent(title)}&hl=ko&gl=KR&ceid=KR:ko`);
+        : (hrefMatch && !/news\.google\.com/i.test(hrefMatch[1])
+            ? hrefMatch[1]
+            : `https://search.naver.com/search.naver?where=news&query=${encodeURIComponent(title)}`);
       return {
         category: classifyNews(title, desc),
         title,
@@ -876,9 +867,7 @@
     if (data.kpi?.avgLoanRate) {
       document.getElementById("loanRate").value = data.kpi.avgLoanRate;
     }
-    calcInterest();
-
-
+    
 
     const newsMeta = data.newsMeta || {};
     setText("newsMetaBadge", `업데이트: ${newsMeta.updatedAt || data.updatedAt || "-"} · 출처: ${newsMeta.source || "RSS"}`);
@@ -892,10 +881,7 @@
     html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
   });
   document.getElementById("refreshBtn").addEventListener("click", loadDashboard);
-  ["loanPrincipal", "loanRate", "loanMonths"].forEach((id) => {
-    document.getElementById(id).addEventListener("input", calcInterest);
-  });
-  document.getElementById("newsTabs").addEventListener("click", (e) => {
+document.getElementById("newsTabs").addEventListener("click", (e) => {
     const btn = e.target.closest(".tab");
     if (!btn) return;
     document.querySelectorAll("#newsTabs .tab").forEach((t) => t.classList.remove("active"));
@@ -908,19 +894,15 @@
     const a = e.target.closest("a.news-link");
     if (!a) return;
     const title = a.dataset.title || a.textContent || "지식산업센터";
-    const searchUrl = `https://search.naver.com/search.naver?where=news&query=${encodeURIComponent(title)}`;
-    const googleUrl = `https://news.google.com/search?q=${encodeURIComponent(title)}&hl=ko&gl=KR&ceid=KR:ko`;
+    const naverUrl = `https://search.naver.com/search.naver?where=news&query=${encodeURIComponent(title)}`;
     const href = (a.getAttribute("href") || "").trim();
-    if (!href || href === "#" || href.includes("news.google.com/rss")) {
+    if (!href || href === "#" || /news\.google\.com\/rss/i.test(href) || /\/rss\/articles\//i.test(href)) {
       e.preventDefault();
-      window.open(googleUrl, "_blank", "noopener,noreferrer");
-    } else {
-      // Allow normal target=_blank navigation, and if blocked/empty fallback
-      a.dataset.fallback = searchUrl;
+      window.open(naverUrl, "_blank", "noopener,noreferrer");
     }
   });
 
-  loadDashboard();
+loadDashboard();
 })();
 </script>
 </body>
