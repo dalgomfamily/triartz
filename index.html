@@ -338,19 +338,22 @@
       return;
     }
     list.innerHTML = filtered.map((n) => {
+      const titleText = String(n.title || "지식산업센터 뉴스").trim();
+      const safeTitleAttr = titleText.replace(/"/g, "&quot;");
       const rawUrl = String(n.url || "").trim();
-      const fallbackUrl = `https://news.google.com/search?q=${encodeURIComponent(n.title || "지식산업센터")}&hl=ko&gl=KR&ceid=KR:ko`;
-      const href = (rawUrl && rawUrl !== "#" && /^https?:\/\//i.test(rawUrl)) ? rawUrl : fallbackUrl;
+      const googleSearchUrl = `https://news.google.com/search?q=${encodeURIComponent(titleText)}&hl=ko&gl=KR&ceid=KR:ko`;
+      const isValidExternal = /^https?:\/\//i.test(rawUrl) && !rawUrl.includes("/rss/");
+      const href = (isValidExternal ? rawUrl : googleSearchUrl).replace(/"/g, "&quot;");
       return `
       <div class="news-item">
         <div class="news-meta">
           <span>[${n.category || "일반"}]</span>
           <span>${n.source || ""}</span>
           <span>기사일: ${n.date || ""}</span>
-          <span>업데이트: ${n.updatedAt || currentData?.newsMeta?.updatedAt || currentData?.updatedAt || "-"}</span>
+          <span>업데이트: ${n.updatedAt || (currentData && (currentData.newsMeta?.updatedAt || currentData.updatedAt)) || "-"}</span>
         </div>
         <div class="news-title">
-          <a href="${href}" target="_blank" rel="noopener noreferrer">${n.title || ""}</a>
+          <a class="news-link" href="${href}" data-title="${safeTitleAttr}" target="_blank" rel="noopener noreferrer">${titleText}</a>
         </div>
         <div class="muted" style="margin-top:4px;">${n.summary || ""}</div>
       </div>`;
@@ -664,7 +667,7 @@
       const rawLink = (item.querySelector("link")?.textContent || "").trim();
       const rawDescHtml = item.querySelector("description")?.textContent || "";
       const hrefMatch = rawDescHtml.match(/href="(https?:\/\/[^"]+)"/i);
-      const link = (rawLink && rawLink !== "#")
+      const link = (rawLink && rawLink !== "#" && !rawLink.includes("/rss/"))
         ? rawLink
         : (hrefMatch ? hrefMatch[1] : `https://news.google.com/search?q=${encodeURIComponent(title)}&hl=ko&gl=KR&ceid=KR:ko`);
       return {
@@ -899,6 +902,22 @@
     btn.classList.add("active");
     currentCat = btn.dataset.cat;
     renderNews();
+  });
+
+  document.getElementById("newsList").addEventListener("click", (e) => {
+    const a = e.target.closest("a.news-link");
+    if (!a) return;
+    const title = a.dataset.title || a.textContent || "지식산업센터";
+    const searchUrl = `https://search.naver.com/search.naver?where=news&query=${encodeURIComponent(title)}`;
+    const googleUrl = `https://news.google.com/search?q=${encodeURIComponent(title)}&hl=ko&gl=KR&ceid=KR:ko`;
+    const href = (a.getAttribute("href") || "").trim();
+    if (!href || href === "#" || href.includes("news.google.com/rss")) {
+      e.preventDefault();
+      window.open(googleUrl, "_blank", "noopener,noreferrer");
+    } else {
+      // Allow normal target=_blank navigation, and if blocked/empty fallback
+      a.dataset.fallback = searchUrl;
+    }
   });
 
   loadDashboard();
