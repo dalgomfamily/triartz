@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25 13:52 KST",
+  "updatedAt": "2026-12-26 13:50 KST",
   "kpi": {
     "totalListings": 362,
     "medianRent": 190,
@@ -37,7 +37,7 @@
     "baseRate": 3.25,
     "avgLoanRate": 4.48,
     "source": "한국은행 ECOS",
-    "updatedAt": "2026-12-25 13:52 KST",
+    "updatedAt": "2026-12-26 13:50 KST",
     "history": {
       "labels": [
         "202607",
@@ -55,11 +55,11 @@
       ]
     },
     "historyUpdatedAt": [
-      "2026-12-25 13:52 KST",
-      "2026-12-25 13:52 KST",
-      "2026-12-25 13:52 KST",
-      "2026-12-25 13:52 KST",
-      "2026-12-25 13:52 KST"
+      "2026-12-26 13:50 KST",
+      "2026-12-26 13:50 KST",
+      "2026-12-26 13:50 KST",
+      "2026-12-26 13:50 KST",
+      "2026-12-26 13:50 KST"
     ]
   },
   "regionsMeta": {
@@ -118,7 +118,7 @@
   ],
   "newsMeta": {
     "source": "Google News RSS (지식산업센터)",
-    "updatedAt": "2026-12-25 13:52 KST",
+    "updatedAt": "2026-12-26 13:50 KST",
     "count": 12
   },
   "news": [
@@ -128,7 +128,7 @@
       "summary": "산업단지 내 지식산업센터 입주 규제 완화 추진…제조·서비스 융복합 촉진&nbsp;&nbsp;에너지데일리",
       "source": "에너지데일리",
       "date": "Mon, 21 Dec 2026",
-      "updatedAt": "2026-12-25 13:52 KST",
+      "updatedAt": "2026-12-26 13:50 KST",
       "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE1IeDFaTHFLSnltQ1gzU3AzbW8wRXFzelNydmNKZHhVbEFtb2dILUgtQjdELWUyOFhiTTRvZDdtS2NNcEFLeTBOR2tmbmsxSUdINzhwMFZuYmZsdzg1MzNlWENLVlUxWmJGajFPQlpHSllQUQ?oc=5"
     },
     {
@@ -137,17 +137,17 @@
       "summary": "제주지식산업센터, 내년 34개사·200명 규모 전략산업 거점 도약&nbsp;&nbsp;제주환경일보",
       "source": "제주환경일보",
       "date": "Tue, 22 Dec 2026",
-      "updatedAt": "2026-12-25 13:52 KST",
+      "updatedAt": "2026-12-26 13:50 KST",
       "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5PdGtRQ2ZsSVhiZnlPbWM3cjhzQ3NfdWN4XzFGWjhEZW0xWTVrYkluejR6bnZDaTRBZkNYZDQ2Zi11TEo0Qk9XWlR1b24yRlJOWldXazNWMlgtaTVHLVZHMnJVSXV6RU9O?oc=5"
     },
     {
       "category": "시장·공실동향",
-      "title": "보은군, 공공임대형 지식산업센터 건립 순항",
-      "summary": "보은군, 공공임대형 지식산업센터 건립 순항&nbsp;&nbsp;보은신문",
-      "source": "보은신문",
-      "date": "Thu, 24 Dec 2026",
-      "updatedAt": "2026-12-25 13:52 KST",
-      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9yLS1EWmUtdGJYa2dVM2ZxMEFvcHBabC1rd0hTT29ZUnhUUExKYmdRRzRUWmlaVkM1Z2pfa2IxLU9IZFM1YWR4cFdYTlZ3WEZyVmRxeFZ6OGlnMmhta1AwcVNsX2YtZw?oc=5"
+      "title": "시그니처광교 지식산업센터 관리단, 용인특례시 수지구에 라면 304박스 기탁",
+      "summary": "시그니처광교 지식산업센터 관리단, 용인특례시 수지구에 라면 304박스 기탁&nbsp;&nbsp;www.skedaily.com",
+      "source": "www.skedaily.com",
+      "date": "Sat, 26 Dec 2026",
+      "updatedAt": "2026-12-26 13:50 KST",
+      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE40cnk1ZkdQTGI0Z3RfeFZKUGo4blFHVE1OQk9PLW05anFNU0IzdlNLNTVEOWhxT0dqWEs1dl9PTjdITGNaLUtwOHBCWkxmM0E0UFpQQkxjYl9SU3B0dW5ZYTAtelBYVjhTZlE?oc=5"
     },
     {
       "category": "시장·공실동향",
@@ -155,7 +155,7 @@
       "summary": "지식산업센터 거래도 ‘뚝’…활성화 방안은?&nbsp;&nbsp;KBS 뉴스",
       "source": "KBS 뉴스",
       "date": "Sat, 12 Dec 2026",
-      "updatedAt": "2026-12-25 13:52 KST",
+      "updatedAt": "2026-12-26 13:50 KST",
       "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9QM1A1MTdMcjRVVzR0dVdEaFloOVJTLWEtV2RRUEN6R0g5S2d0UWRaUVM4dkJOOFluNDJHZ09vZklHZ3J4dUhDTVppZ0FkTjVMRnNZOEhSOWxsaEU?oc=5"
     },
     {
@@ -164,7 +164,7 @@
       "summary": "공실률 43.5%까지 치솟은 지식산업센터… 공공임대·오피스텔로 돌린다&nbsp;&nbsp;네이버페이 머니스토리",
       "source": "네이버페이 머니스토리",
       "date": "Mon, 28 Sep 2026",
-      "updatedAt": "2026-12-25 13:52 KST",
+      "updatedAt": "2026-12-26 13:50 KST",
       "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE80aV83OVhyMEx2VTl2b0tTTHdVVWI5YzZON0dWdGZQTHhqWm51OW5JczdYTTNudjdlS1Q0MnY2UVVLYVlNN1k4aDZZeEpvby1meldJdVRpbTIzYTg?oc=5"
     },
     {
@@ -173,35 +173,26 @@
       "summary": "[올앳부동산]알짜라더니 공실률 43% 지식산업센터, 오피스텔로 바꾸면 팔릴까…전문가들이 말리는 이유&nbsp;&nbsp;경향신문",
       "source": "경향신문",
       "date": "Mon, 21 Sep 2026",
-      "updatedAt": "2026-12-25 13:52 KST",
+      "updatedAt": "2026-12-26 13:50 KST",
       "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1qNlNtcnpnWl9VanMtMkdBX3JoWVQxOWtSVUUzdVRwV0N2cUQydE9GZnpnY0ltNWNDWWpfRDZjWk9FX082X1d3OTN6SEMyQndFNVd0bnhjQy1aQdIBX0FVX3lxTFBtQTk4QXJhTldNZmdBMDRSNnE0b2hDcHRhOTZDOGFQSlNXSXRaSndBNWp6YWVFS1hVd0c1Q2JzZDdlWldONGtqVVFtZ1pZa2pJejBLYVdLT3gzeWZKUjlZ?oc=5"
     },
     {
       "category": "시장·공실동향",
-      "title": "2분기 전국 지식산업센터 거래량·거래금액 급감…침체 양상",
-      "summary": "2분기 전국 지식산업센터 거래량·거래금액 급감…침체 양상&nbsp;&nbsp;매일경제 마켓",
-      "source": "매일경제 마켓",
-      "date": "Tue, 22 Dec 2026",
-      "updatedAt": "2026-12-25 13:52 KST",
-      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE13NHNwMFlyQU56cXlmeDJNS0s4ZFpaZHFZazZEUEFtZDZmdGVVUlp2ZUxURHNrczdNR1NtNDFYZjk5dWw3Vk1iNUNwYWFQMzBRekE?oc=5"
+      "title": "은퇴자도 지식산업센터 투자 된서리 … 경매서도 찬바람",
+      "summary": "은퇴자도 지식산업센터 투자 된서리 … 경매서도 찬바람&nbsp;&nbsp;매일경제",
+      "source": "매일경제",
+      "date": "Sun, 20 Dec 2026",
+      "updatedAt": "2026-12-26 13:50 KST",
+      "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE9rY3NzeEtiTnRCRy03WnJ4czRlYzlFbExxUHQwZTBiYk51RG5vaVJyN2pCLXJYLUFWX0tVblE1UXdFNlVqUlZ3SzB6SWpOaFpOX0IwcDNvVF8?oc=5"
     },
     {
       "category": "시장·공실동향",
       "title": "하남미사 유테크밸리 지식산업센터 관리단, 하남시민생안정후원회에 사랑나눔 성금 200만 원 기탁",
-      "summary": "하남미사 유테크밸리 지식산업센터 관리단, 하남시민생안정후원회에 사랑나눔 성금 200만 원 기탁&nbsp;&nbsp;경기in",
-      "source": "경기in",
+      "summary": "하남미사 유테크밸리 지식산업센터 관리단, 하남시민생안정후원회에 사랑나눔 성금 200만 원 기탁&nbsp;&nbsp;경기핫타임뉴스",
+      "source": "경기핫타임뉴스",
       "date": "Thu, 24 Dec 2026",
-      "updatedAt": "2026-12-25 13:52 KST",
-      "url": "https://news.google.com/rss/articles/CBMiQ0FVX3lxTFB4YkVha0twakduanQzTTZhcmZFb2ZHeDUweDRQUGhVZEY0UHNZdFlrSFBPdHVCclREZU56a3VWN1BpZGM?oc=5"
-    },
-    {
-      "category": "시장·공실동향",
-      "title": "지식산업센터 매매위축세 지속",
-      "summary": "지식산업센터 매매위축세 지속&nbsp;&nbsp;대한경제",
-      "source": "대한경제",
-      "date": "Tue, 08 Dec 2026",
-      "updatedAt": "2026-12-25 13:52 KST",
-      "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTFBsbDlMbnRpUkFGSWoyRWhJalR3ZS02Z1JVZ1h3VGZxUHV3OXlDZ2hUbWg4NnlXWWdfQTI5QzB1SF9zVDltdWhxSUhKVm9HMDFnUDhBWmpxbVAwaHVXQU5jeWEteG1tMlpxVjZ3V1RWM3FFWEE?oc=5"
+      "updatedAt": "2026-12-26 13:50 KST",
+      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5BVTZoMU5sQnVfN0VPdG9TS2planlQVzJFaDh5ZFQ4UXdfYTNvSUhwY3NTUkJ1MDh3d2JyVjZmdXRoVG5hbEIyYTIxdHJvOUkyc1dRazdiQVdjQU5pOHlFRTU2d3JvQ28?oc=5"
     },
     {
       "category": "시장·공실동향",
@@ -209,7 +200,7 @@
       "summary": "3분기 지식산업센터 거래량 35% 감소… 서울은 1년 새 반토막&nbsp;&nbsp;Chosunbiz",
       "source": "Chosunbiz",
       "date": "Tue, 08 Dec 2026",
-      "updatedAt": "2026-12-25 13:52 KST",
+      "updatedAt": "2026-12-26 13:50 KST",
       "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQSFgtZjJYQmw4a3A1OE45TmtWUVNyQlRyd255TXZ1clMwWmc2MzVUbHRUdVRmWkdVdldFb2NDa29hMVR2TXZXeU1RNGhNVEpPOFIxRmVTSl9iNFd1ajl0MmRCOWd1cXRHN3JpQkZQcTNUNzJOY2V3OHB0M2tES2xnY2pBTnZyUDRRR2lHOG0yb1NyRFhzUmRkctIBrAFBVV95cUxOZVMxZkpfWU9CdHhfRHphMzNWT01ocHNUSXVXNnAyankzaFNFZlVuYmdHMThMWmF2R3BzWnBSZnQxZkxnQ2xxM09UQTNKV1BCdWlQTFJ1NGZqVFZCd2JYT0tpYnF5M1IxdFBEMk9VbnJQQ3BMalpGdW1MTV9xLWJQNmZEcEZZUGxZSDBwVmlrcVFfUnlJSWphN25sTWNvdHY0dmtGQU80OHhIQzEx?oc=5"
     },
     {
@@ -218,7 +209,7 @@
       "summary": "보은군, 공공임대형 지식산업센터 내년 9월 개관&nbsp;&nbsp;연합뉴스",
       "source": "연합뉴스",
       "date": "Thu, 17 Dec 2026",
-      "updatedAt": "2026-12-25 13:52 KST",
+      "updatedAt": "2026-12-26 13:50 KST",
       "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1tMVh5NkwtcGFOTk5pelJ4S051Ym1zNjhaa2lMdHVna3l2RWxxcXZpZEVkY2psSGhPY0gzbFp6a0Fza2ktT19GVVlQb3ZHOE9UNXc5N2NQcVVNMHfSAWBBVV95cUxQdVpwNXZiazlsNHc3VVI3NVNHNHZnZXNud2dVMVhSSHF4Zk9DbUdlT1FJMnJzOXR5ZVlQeXBpbU9ET2pROFpDSVdaeDlGaDQtTEE3WHdCd0NucHp4TmlqRXY?oc=5"
     },
     {
@@ -227,8 +218,17 @@
       "summary": "[지식산업센터 돋보기] 마곡 더그리드, 공실 경쟁에 쌓인 이자…분양가 딜레마&nbsp;&nbsp;딜사이트",
       "source": "딜사이트",
       "date": "Wed, 09 Dec 2026",
-      "updatedAt": "2026-12-25 13:52 KST",
+      "updatedAt": "2026-12-26 13:50 KST",
       "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9OZm94Vk1EOG96eVgzVEZDcVlxZE9qOXpsTWVOaGlGS3M1U3JIRzUyNVdpLWxLbnJYMHh5UVhfNklEVk01SE80WEZIQllMejA?oc=5"
+    },
+    {
+      "category": "시장·공실동향",
+      "title": "’해양바이오 기업 성장 거점’ 서천바이오특화지식산업센터 14일 개관",
+      "summary": "’해양바이오 기업 성장 거점’ 서천바이오특화지식산업센터 14일 개관&nbsp;&nbsp;연합뉴스TV",
+      "source": "연합뉴스TV",
+      "date": "Thu, 10 Dec 2026",
+      "updatedAt": "2026-12-26 13:50 KST",
+      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9nQTJmYThUd3VxajllVkJQYllkQUFnWjA1bHFHNnktOWx1MWpXdEFTb1FqYXk3RE9UMnBod1lZLWNYR3EyeFlwVnF1amZrVU50VFNrcG90eHVIMmU0MDRhS1Z1dldGeEU?oc=5"
     }
   ]
 }
