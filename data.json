@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30 14:12 KST",
+  "updatedAt": "2026-12-31 14:16 KST",
   "kpi": {
     "totalListings": 362,
     "medianRent": 190,
@@ -37,7 +37,7 @@
     "baseRate": 3.25,
     "avgLoanRate": 4.48,
     "source": "한국은행 ECOS",
-    "updatedAt": "2026-12-30 14:12 KST",
+    "updatedAt": "2026-12-31 14:16 KST",
     "history": {
       "labels": [
         "202607",
@@ -55,11 +55,11 @@
       ]
     },
     "historyUpdatedAt": [
-      "2026-12-30 14:12 KST",
-      "2026-12-30 14:12 KST",
-      "2026-12-30 14:12 KST",
-      "2026-12-30 14:12 KST",
-      "2026-12-30 14:12 KST"
+      "2026-12-31 14:16 KST",
+      "2026-12-31 14:16 KST",
+      "2026-12-31 14:16 KST",
+      "2026-12-31 14:16 KST",
+      "2026-12-31 14:16 KST"
     ]
   },
   "regionsMeta": {
